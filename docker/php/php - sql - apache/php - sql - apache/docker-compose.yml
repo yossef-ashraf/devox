@@ -1,0 +1,59 @@
+version: '3'
+
+services:
+
+  web:
+    image: myapp
+    ports:
+      - "8000:80"
+    depends_on:
+      - db
+
+  db:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: mydb
+    volumes:
+      - db-data:/var/lib/mysql
+
+  mysql:
+    image: mariadb:10.5.8
+    volumes:
+      - mysqldata:/var/lib/mysql
+    environment:
+      - "MYSQL_ROOT_PASSWORD=my-app"
+      - "MYSQL_DATABASE=my-app"
+      - "MYSQL_USER=my-app"
+      - "MYSQL_PASSWORD=my-app"
+    ports:
+      - "3306:3306"
+    networks:
+      - service-network
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - 8001:80
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=mysql
+    networks:
+      - service-network
+
+  composer:
+    image: composer:2.1.14
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: composer install
+    networks:
+      - service-network
+
+volumes:
+  db-data:
+  mysqldata:
+
+networks:
+  service-network:
