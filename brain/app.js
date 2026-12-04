@@ -554,6 +554,7 @@
 
   function viewMap() {
     var H = 50;
+    function bidi(s) { return /[؀-ۿ]/.test(s) ? ' direction="rtl"' : ''; }
     var byId = {};
     MAP.nodes.forEach(function (n) { byId[n.id] = n; });
     byId.GROUP = { x: MAP.group.x, y: MAP.group.y, w: MAP.group.w, h: MAP.group.h };
@@ -589,8 +590,8 @@
       var cx = n.x + n.w / 2;
       svg += '<a class="node tone-' + n.tone + '" href="#/guide/' + n.go + '" aria-label="' + esc(L(n.label)) + '">' +
         '<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + H + '" rx="9"/>' +
-        '<text x="' + cx + '" y="' + (n.y + 21) + '" text-anchor="middle">' + esc(L(n.label)) + '</text>' +
-        '<text class="sub" x="' + cx + '" y="' + (n.y + 38) + '" text-anchor="middle">' + esc(L(n.sub)) + '</text></a>';
+        '<text x="' + cx + '" y="' + (n.y + 21) + '" text-anchor="middle"' + bidi(L(n.label)) + '>' + esc(L(n.label)) + '</text>' +
+        '<text class="sub" x="' + cx + '" y="' + (n.y + 38) + '" text-anchor="middle"' + bidi(L(n.sub)) + '>' + esc(L(n.sub)) + '</text></a>';
     });
     svg += '</svg>';
     main.innerHTML = '<h1>' + t('mapTitle') + '</h1><p class="lead">' + t('mapLead') + '</p>' +
