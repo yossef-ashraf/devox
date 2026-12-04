@@ -1,1 +1,19 @@
-_old_+ver
+# Local archive of the pre-refactor layout (never committed)
+_old_+ver/
+
+# Real configs / secrets
+*.local.env
+.env
+!.env.example
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Docker example artefacts
+node_modules/
+vendor/

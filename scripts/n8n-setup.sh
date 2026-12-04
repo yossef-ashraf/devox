@@ -1,283 +1,225 @@
-#!/bin/bash
-# ================================
-#  n8n Installer for Ubuntu
-# ================================
+#!/usr/bin/env bash
+# =============================================================================
+#  n8n setup — n8n (npm) as a systemd service behind Nginx with HTTPS
+#              Database: SQLite (default) or PostgreSQL. Ubuntu 22.04 / 24.04
+#
+#  Usage:
+#    sudo DOMAIN=n8n.example.com SSL_EMAIL=you@example.com ./n8n-setup.sh
+#    sudo ./n8n-setup.sh                   # no domain → self-signed HTTPS on the server IP
+#    sudo ./n8n-setup.sh --config examples/n8n.env
+#
+#  Note: current n8n releases support only SQLite and PostgreSQL
+#  (MongoDB was removed, MySQL/MariaDB are deprecated).
+# =============================================================================
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
 
-# ---------- Settings ----------
-SERVER_DOMAIN="_"            # Domain name, e.g., "n8n.example.com", leave as "_" if not used
-PROJECT_NAME="n8n"           # Project name (used for /var/www/ folder)
-GIT_REPO_URL=""              # Git repo URL for custom n8n (leave empty to use npm)
-GIT_BRANCH=""                # Git branch (leave empty for default, e.g., "develop")
-SQL_FILE_PATH=""             # Path to SQL/JSON file (if exists locally on the server)
-DB_TYPE="mysql"              # Database type: "mysql" or "mongodb"
-DB_NAME="n8n_db"             # Database name
-DB_USER="n8n_user"           # Database user
-DB_PASS="test"  # Database password
-NODE_VERSION="22"            # Node.js version (LTS)
-N8N_PORT="5678"              # Port for n8n
-SSL_TYPE="letsencrypt"       # SSL type: "letsencrypt" or "selfsigned"
+usage() {
+    cat <<'EOF'
+n8n setup — systemd service + Nginx + HTTPS
 
-# Get server IP address
-SERVER_IP=$(hostname -I | awk '{print $1}')
+Usage: sudo ./n8n-setup.sh [--config FILE] [--yes]
 
-echo "Installing n8n with Node.js $NODE_VERSION and $DB_TYPE database..."
-
-# Function to check command success
-check_success() {
-    if [ $? -eq 0 ]; then
-        echo "✅ $1"
-    else
-        echo "❌ Failed: $1"
-        echo "⚠️ Continuing to the next step..."
-        return 1
-    fi
+Settings (environment variables or --config file):
+  DOMAIN          Public domain (Let's Encrypt). Empty = self-signed on server IP
+  SSL_EMAIL       Email for Let's Encrypt
+  N8N_VERSION     npm version / tag                              [latest]
+  N8N_PORT        Internal port (bound to 127.0.0.1)             [5678]
+  NODE_VERSION    Node.js major version                          [22]
+  DB_TYPE         sqlite | postgres                              [sqlite]
+  DB_NAME / DB_USER / DB_PASS   PostgreSQL only (password generated if empty)
+  TIMEZONE        GENERIC_TIMEZONE for schedules                 [system tz or UTC]
+  SYSTEM_UPGRADE  yes = apt upgrade first                        [yes]
+EOF
 }
 
-echo ">>> Updating system"
-sudo apt update -y && sudo apt upgrade -y
-check_success "System update"
+parse_args "$@"
+require_root
+require_ubuntu
+has_systemd || die "n8n is installed as a systemd service — systemd is required."
 
-echo ">>> Installing Nginx"
-sudo apt install -y nginx
-sudo systemctl enable nginx
-sudo systemctl start nginx
-check_success "Nginx installation"
+# ---------------------------------------------------------------- settings ---
+: "${DOMAIN:=}"
+: "${SSL_EMAIL:=}"
+: "${N8N_VERSION:=latest}"
+: "${N8N_PORT:=5678}"
+: "${NODE_VERSION:=22}"
+: "${DB_TYPE:=sqlite}"
+: "${DB_NAME:=n8n}"
+: "${DB_USER:=n8n}"
+: "${DB_PASS:=}"
+: "${TIMEZONE:=$(cat /etc/timezone 2>/dev/null || echo UTC)}"
+: "${SYSTEM_UPGRADE:=yes}"
 
-echo ">>> Installing Node.js $NODE_VERSION"
-curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | sudo -E bash -
-sudo apt install -y nodejs build-essential
-check_success "Node.js installation"
+case "$DB_TYPE" in
+    sqlite|postgres) ;;
+    mysql|mongodb) die "n8n no longer supports $DB_TYPE. Use DB_TYPE=sqlite (simple) or DB_TYPE=postgres (production)." ;;
+    *) die "DB_TYPE must be sqlite or postgres." ;;
+esac
 
-node -v
-npm -v
+N8N_USER=n8n
+N8N_HOME=/var/lib/n8n
+ENV_FILE=/etc/n8n/n8n.env
+STATE_NAME=n8n
 
-if [ "$DB_TYPE" = "mysql" ]; then
-    echo ">>> Installing MySQL"
-    sudo apt install -y mysql-server
-    sudo systemctl enable mysql
-    sudo systemctl start mysql
-    check_success "MySQL installation"
-
-    echo ">>> Basic MySQL security"
-    sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'root'; FLUSH PRIVILEGES;" 2>/dev/null || true
-    check_success "MySQL root configuration"
-
-    echo ">>> Creating MySQL database and user"
-    sudo mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" 2>/dev/null || echo "⚠️ Issue creating database - may already exist"
-    sudo mysql -uroot -proot -e "CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';" 2>/dev/null || echo "⚠️ Issue creating user - may already exist"
-    sudo mysql -uroot -proot -e "GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost'; FLUSH PRIVILEGES;" 2>/dev/null || echo "⚠️ Issue granting privileges"
-    check_success "MySQL database and user setup"
-
-    if [ -n "$SQL_FILE_PATH" ] && [ -f "$SQL_FILE_PATH" ]; then
-        echo ">>> Importing MySQL database from $SQL_FILE_PATH"
-        mysql -u${DB_USER} -p${DB_PASS} ${DB_NAME} < $SQL_FILE_PATH 2>/dev/null && {
-            check_success "MySQL database import"
-        } || {
-            echo "⚠️ Failed to import MySQL database from $SQL_FILE_PATH"
-        }
-    else
-        echo ">>> No SQL file provided for MySQL import"
-    fi
-elif [ "$DB_TYPE" = "mongodb" ]; then
-    echo ">>> Installing MongoDB"
-    sudo apt install -y gnupg curl
-    curl -fsSL https://pgp.mongodb.com/server-7.0.asc | sudo gpg --dearmor -o /usr/share/keyrings/mongodb-server-7.0.gpg
-    echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
-    sudo apt update -y
-    sudo apt install -y mongodb-org
-    check_success "MongoDB installation"
-
-    sudo systemctl enable mongod
-    sudo systemctl start mongod
-    check_success "MongoDB service startup"
-
-    echo ">>> Creating MongoDB database and user"
-    mongo --eval "db.getSiblingDB('admin').createUser({user: '${DB_USER}', pwd: '${DB_PASS}', roles: [{role: 'readWrite', db: '${DB_NAME}'}]})" 2>/dev/null || echo "⚠️ Issue creating MongoDB user - may already exist"
-    check_success "MongoDB database and user setup"
-
-    if [ -n "$SQL_FILE_PATH" ] && [ -f "$SQL_FILE_PATH" ]; then
-        echo ">>> Importing MongoDB database from $SQL_FILE_PATH"
-        mongoimport --authenticationDatabase admin -u ${DB_USER} -p ${DB_PASS} -d ${DB_NAME} -c data --file $SQL_FILE_PATH 2>/dev/null && {
-            check_success "MongoDB database import"
-        } || {
-            echo "⚠️ Failed to import MongoDB database from $SQL_FILE_PATH"
-        }
-    else
-        echo ">>> No JSON file provided for MongoDB import"
-    fi
-else
-    echo "❌ Invalid DB_TYPE: $DB_TYPE. Use 'mysql' or 'mongodb'"
-    exit 1
+if [[ "$DB_TYPE" == "postgres" ]]; then
+    require_slug DB_NAME "$DB_NAME"; require_slug DB_USER "$DB_USER"
+    load_saved_var "$STATE_NAME" DB_PASS
+    [[ -n "$DB_PASS" ]] || DB_PASS=$(random_password)
+    require_safe_password DB_PASS "$DB_PASS"
 fi
 
-echo ">>> Creating project folder: /var/www/${PROJECT_NAME}"
-sudo mkdir -p /var/www/${PROJECT_NAME}
-sudo chown -R $USER:$USER /var/www/${PROJECT_NAME}
-sudo chmod -R 755 /var/www/${PROJECT_NAME}
-check_success "Project folder creation"
+if is_real_domain "$DOMAIN"; then PUBLIC_HOST=$DOMAIN; else PUBLIC_HOST=$(server_ip); DOMAIN=""; fi
+info "n8n $N8N_VERSION | https://$PUBLIC_HOST | DB: $DB_TYPE | tz: $TIMEZONE"
+confirm "Continue?"
 
-cd /var/www/${PROJECT_NAME}
+# ------------------------------------------------------------------ system ---
+step "System packages"
+apt_update
+is_yes "$SYSTEM_UPGRADE" && { info "Upgrading packages (SYSTEM_UPGRADE=no to skip)..."; apt_upgrade; }
+apt_install ca-certificates curl openssl build-essential python3
+ok "Base packages"
 
-if [ -n "$GIT_REPO_URL" ]; then
-    echo ">>> Attempting to clone n8n from $GIT_REPO_URL"
-    if [ -n "$GIT_BRANCH" ]; then
-        git clone -b $GIT_BRANCH $GIT_REPO_URL . 2>/dev/null || {
-            echo "⚠️ Git clone failed, installing n8n via npm instead"
-            sudo npm install -g n8n
-        }
-    else
-        git clone $GIT_REPO_URL . 2>/dev/null || {
-            echo "⚠️ Git clone failed, installing n8n via npm instead"
-            sudo npm install -g n8n
-        }
+step "Node.js $NODE_VERSION"
+install_node "$NODE_VERSION"
+
+step "Nginx"
+install_nginx
+allow_web_ports
+
+if [[ "$DB_TYPE" == "postgres" ]]; then
+    step "PostgreSQL"
+    command -v psql >/dev/null 2>&1 || apt_install postgresql
+    svc_enable_start postgresql
+    sudo -u postgres psql -v ON_ERROR_STOP=1 -q <<SQL
+DO \$\$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${DB_USER}') THEN
+    CREATE ROLE "${DB_USER}" LOGIN PASSWORD '${DB_PASS}';
+  ELSE
+    ALTER ROLE "${DB_USER}" WITH LOGIN PASSWORD '${DB_PASS}';
+  END IF;
+END
+\$\$;
+SQL
+    if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'" | grep 1 >/dev/null; then
+        sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
     fi
-    echo ">>> Running npm install for custom n8n"
-    npm install 2>/dev/null || echo "⚠️ npm install may have issues, check manually"
-else
-    echo ">>> No Git URL provided, installing n8n via npm"
-    sudo npm install -g n8n
-    check_success "n8n installation via npm"
+    ok "PostgreSQL database '$DB_NAME' owned by '$DB_USER'"
 fi
 
-echo ">>> Creating systemd service for n8n"
-sudo tee /etc/systemd/system/n8n.service > /dev/null <<EOF
+# --------------------------------------------------------------------- n8n ---
+step "n8n user and data folder"
+id "$N8N_USER" >/dev/null 2>&1 || useradd --system --home-dir "$N8N_HOME" --create-home --shell /usr/sbin/nologin "$N8N_USER"
+mkdir -p "$N8N_HOME" /etc/n8n
+chown -R "$N8N_USER":"$N8N_USER" "$N8N_HOME"
+ok "System user '$N8N_USER' (home $N8N_HOME) — n8n never runs as root"
+
+step "Install n8n@$N8N_VERSION"
+npm install -g "n8n@${N8N_VERSION}" --no-audit --no-fund >/dev/null 2>&1 \
+    || die "npm install n8n failed. Check RAM (n8n needs ~2 GB to install — add swap with server-bootstrap.sh)."
+N8N_BIN=$(command -v n8n)
+# Run as the n8n user so root doesn't get a stray ~/.n8n folder
+ok "n8n $(sudo -u "$N8N_USER" -H "$N8N_BIN" --version 2>/dev/null | tail -n1 || true) at $N8N_BIN"
+
+step "Configuration ($ENV_FILE)"
+# Keep the encryption key across re-runs — losing it makes saved credentials unreadable
+ENCRYPTION_KEY=""
+[[ -f "$ENV_FILE" ]] && ENCRYPTION_KEY=$(grep -E '^N8N_ENCRYPTION_KEY=' "$ENV_FILE" | cut -d= -f2- || true)
+[[ -n "$ENCRYPTION_KEY" ]] || ENCRYPTION_KEY=$(openssl rand -hex 32)
+
+{
+    echo "# Managed by devops-quick-server — edit, then: sudo systemctl restart n8n"
+    echo "N8N_HOST=${PUBLIC_HOST}"
+    echo "N8N_PORT=${N8N_PORT}"
+    echo "N8N_LISTEN_ADDRESS=127.0.0.1"
+    echo "N8N_PROTOCOL=https"
+    echo "WEBHOOK_URL=https://${PUBLIC_HOST}/"
+    echo "N8N_PROXY_HOPS=1"
+    echo "N8N_ENCRYPTION_KEY=${ENCRYPTION_KEY}"
+    echo "GENERIC_TIMEZONE=${TIMEZONE}"
+    echo "N8N_RUNNERS_ENABLED=true"
+    echo "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true"
+    echo "EXECUTIONS_DATA_PRUNE=true"
+    echo "EXECUTIONS_DATA_MAX_AGE=336"
+    if [[ "$DB_TYPE" == "postgres" ]]; then
+        echo "DB_TYPE=postgresdb"
+        echo "DB_POSTGRESDB_HOST=127.0.0.1"
+        echo "DB_POSTGRESDB_PORT=5432"
+        echo "DB_POSTGRESDB_DATABASE=${DB_NAME}"
+        echo "DB_POSTGRESDB_USER=${DB_USER}"
+        echo "DB_POSTGRESDB_PASSWORD=${DB_PASS}"
+    else
+        echo "DB_TYPE=sqlite"
+    fi
+} >"$ENV_FILE"
+chown root:"$N8N_USER" "$ENV_FILE"
+chmod 640 "$ENV_FILE"
+ok "Environment written (encryption key preserved across runs)"
+
+step "systemd service"
+cat >/etc/systemd/system/n8n.service <<EOF
+# Managed by devops-quick-server
 [Unit]
-Description=n8n Workflow Automation
-After=network.target
+Description=n8n workflow automation
+After=network-online.target $( [[ "$DB_TYPE" == "postgres" ]] && echo postgresql.service )
+Wants=network-online.target
 
 [Service]
-ExecStart=/usr/bin/n8n
+Type=simple
+User=${N8N_USER}
+Group=${N8N_USER}
+WorkingDirectory=${N8N_HOME}
+Environment=HOME=${N8N_HOME}
+Environment=NODE_ENV=production
+EnvironmentFile=${ENV_FILE}
+ExecStart=${N8N_BIN} start
 Restart=always
-User=root
-Environment=PATH=/usr/bin:/usr/local/bin
-WorkingDirectory=/var/www/${PROJECT_NAME}
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
 
-# Environment settings for n8n
-Environment=N8N_HOST=${SERVER_DOMAIN}
-Environment=N8N_PORT=${N8N_PORT}
-Environment=N8N_PROTOCOL=https
-Environment=WEBHOOK_URL=https://${SERVER_DOMAIN}/
-Environment=N8N_LISTEN_ADDRESS=0.0.0.0
-Environment=DB_TYPE=${DB_TYPE}
+[Install]
+WantedBy=multi-user.target
 EOF
+systemctl daemon-reload
+systemctl enable n8n >/dev/null 2>&1
+systemctl restart n8n
 
-if [ "$DB_TYPE" = "mysql" ]; then
-    echo "Environment=DB_MYSQLDB_HOST=localhost" >> /etc/systemd/system/n8n.service
-    echo "Environment=DB_MYSQLDB_PORT=3306" >> /etc/systemd/system/n8n.service
-    echo "Environment=DB_MYSQLDB_DATABASE=${DB_NAME}" >> /etc/systemd/system/n8n.service
-    echo "Environment=DB_MYSQLDB_USER=${DB_USER}" >> /etc/systemd/system/n8n.service
-    echo "Environment=DB_MYSQLDB_PASSWORD=${DB_PASS}" >> /etc/systemd/system/n8n.service
-elif [ "$DB_TYPE" = "mongodb" ]; then
-    echo "Environment=DB_MONGODB_CONNECTION_URL=mongodb://${DB_USER}:${DB_PASS}@localhost:27017/${DB_NAME}" >> /etc/systemd/system/n8n.service
-fi
+info "Waiting for n8n to start..."
+for _ in {1..60}; do curl -fsS "http://127.0.0.1:${N8N_PORT}/healthz" >/dev/null 2>&1 && break; sleep 2; done
+if curl -fsS "http://127.0.0.1:${N8N_PORT}/healthz" >/dev/null 2>&1; then ok "n8n is healthy"
+else warn "n8n did not answer /healthz yet — check: journalctl -u n8n -f"; fi
 
-sudo systemctl daemon-reload
-sudo systemctl enable n8n
-sudo systemctl start n8n
-check_success "n8n systemd service setup"
-sudo systemctl status n8n
-
-echo ">>> Setting up SSL"
-sudo mkdir -p /etc/ssl/n8n
-
-if [ "$SSL_TYPE" = "letsencrypt" ] && [ "$SERVER_DOMAIN" != "_" ]; then
-    echo ">>> Installing Certbot for Let's Encrypt"
-    sudo apt install -y certbot python3-certbot-nginx
-    check_success "Certbot installation"
-
-    echo ">>> Obtaining Let's Encrypt SSL certificate"
-    sudo certbot --nginx -d ${SERVER_DOMAIN} --non-interactive --agree-tos --email admin@${SERVER_DOMAIN} 2>/dev/null || {
-        echo "⚠️ Failed to obtain Let's Encrypt certificate, falling back to self-signed"
-        create_self_signed_ssl
-    }
+# ------------------------------------------------------------- nginx + ssl ---
+step "Nginx + HTTPS"
+SSL_KIND="self-signed"
+if [[ -n "$DOMAIN" ]]; then
+    nginx_proxy_site n8n "$DOMAIN" "$N8N_PORT"
+    if obtain_letsencrypt "$SSL_EMAIL" "$DOMAIN"; then
+        SSL_KIND="Let's Encrypt"
+    else
+        warn "Let's Encrypt failed (DNS not pointing here? port 80 closed?) — falling back to self-signed."
+        self_signed_cert n8n "$DOMAIN"
+        nginx_proxy_site n8n "$DOMAIN" "$N8N_PORT" "$SSL_CERT" "$SSL_KEY"
+    fi
 else
-    echo ">>> Creating self-signed SSL certificate"
-    create_self_signed_ssl
+    self_signed_cert n8n "$PUBLIC_HOST"
+    nginx_proxy_site n8n "_" "$N8N_PORT" "$SSL_CERT" "$SSL_KEY"
 fi
 
-# Function to create self-signed SSL certificate
-create_self_signed_ssl() {
-    sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-        -keyout /etc/ssl/n8n/selfsigned.key \
-        -out /etc/ssl/n8n/selfsigned.crt \
-        -subj "/CN=${SERVER_DOMAIN}/O=n8n/C=EG" 2>/dev/null
-    check_success "Self-signed SSL certificate creation"
-}
+[[ "$DB_TYPE" == "postgres" ]] && save_vars "$STATE_NAME" DB_NAME DB_USER DB_PASS
 
-echo ">>> Setting up Nginx for n8n"
-sudo tee /etc/nginx/sites-available/n8n > /dev/null <<EOF
-map \$http_upgrade \$connection_upgrade {
-    default upgrade;
-    '' close;
-}
+summary \
+    "URL"            "https://$PUBLIC_HOST  (create the owner account on first visit)" \
+    "Certificate"    "$SSL_KIND" \
+    "Database"       "$DB_TYPE$([[ $DB_TYPE == postgres ]] && echo " / $DB_NAME (user $DB_USER)")" \
+    "Data folder"    "$N8N_HOME/.n8n" \
+    "Config"         "$ENV_FILE" \
+    "Logs"           "journalctl -u n8n -f" \
+    "Update n8n"     "sudo npm i -g n8n@latest && sudo systemctl restart n8n"
 
-server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
-    server_name ${SERVER_DOMAIN};
-
-    ssl_certificate /etc/ssl/n8n/selfsigned.crt;
-    ssl_certificate_key /etc/ssl/n8n/selfsigned.key;
-
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-    ssl_prefer_server_ciphers on;
-
-    location / {
-        proxy_pass http://localhost:${N8N_PORT};
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection \$connection_upgrade;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_set_header X-Forwarded-Host \$host;
-        proxy_set_header X-Forwarded-Port \$server_port;
-    }
-}
-
-server {
-    listen 80;
-    listen [::]:80;
-    server_name ${SERVER_DOMAIN};
-    return 301 https://\$host\$request_uri;
-}
-EOF
-
-if [ "$SSL_TYPE" = "letsencrypt" ] && [ -f "/etc/letsencrypt/live/${SERVER_DOMAIN}/fullchain.pem" ]; then
-    sudo sed -i "s|/etc/ssl/n8n/selfsigned.crt|/etc/letsencrypt/live/${SERVER_DOMAIN}/fullchain.pem|" /etc/nginx/sites-available/n8n
-    sudo sed -i "s|/etc/ssl/n8n/selfsigned.key|/etc/letsencrypt/live/${SERVER_DOMAIN}/privkey.pem|" /etc/nginx/sites-available/n8n
-fi
-
-sudo ln -s /etc/nginx/sites-available/n8n /etc/nginx/sites-enabled/
-sudo unlink /etc/nginx/sites-enabled/default 2>/dev/null || true
-sudo nginx -t
-sudo systemctl restart nginx
-check_success "Nginx configuration"
-
-echo ">>> Installation completed!"
-echo "-----------------------------------"
-echo "Project Path: /var/www/${PROJECT_NAME}"
-echo "Database Type: ${DB_TYPE}"
-echo "Database Name: ${DB_NAME}"
-echo "Database User: ${DB_USER}"
-echo "Database Pass: ${DB_PASS}"
-echo "MySQL/MongoDB Root Pass: root"
-echo "Node.js Version: ${NODE_VERSION}"
-echo "n8n Port: ${N8N_PORT}"
-echo "Server Domain: ${SERVER_DOMAIN}"
-echo "Git Repo: ${GIT_REPO_URL:-NONE}"
-echo "Git Branch: ${GIT_BRANCH:-DEFAULT}"
-echo "SQL/JSON File: ${SQL_FILE_PATH:-NONE}"
-echo "Your Server IP: ${SERVER_IP}"
-echo "Open https://${SERVER_DOMAIN:-$SERVER_IP} to access n8n"
-echo "-----------------------------------"
-echo "Logs: journalctl -u n8n -f"
-
-# Display additional network information
-echo ">>> Network Information:"
-echo "Local IP: ${SERVER_IP}"
-echo "All IP addresses:"
-ip addr show | grep inet | grep -v inet6 | awk '{print $2}'
-echo "-----------------------------------"
+warn "Back up $ENV_FILE (N8N_ENCRYPTION_KEY) — without it saved credentials cannot be decrypted."

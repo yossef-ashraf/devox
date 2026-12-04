@@ -1,0 +1,55 @@
+# Quality gate for this repository: shell scripts, compose files, workflow templates.
+name: Lint
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  shell:
+    name: ShellCheck + bash -n
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n (syntax)
+        run: |
+          find . -name '*.sh' -not -path './_old_*' -print0 | xargs -0 -n1 bash -n
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck -x -P scripts -S warning scripts/*.sh scripts/lib/common.sh
+          shellcheck -S warning pipelines/*/.scripts/*.sh
+      - name: No CRLF line endings
+        run: |
+          if grep -rlI $'\r' --include='*.sh' --include='*.yml' --include='*.env' --include='Dockerfile' .; then
+            echo "::error::Files above contain CRLF line endings"; exit 1
+          fi
+
+  compose:
+    name: docker compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate every stack
+        env:
+          DB_DATABASE: app
+          DB_USERNAME: app
+          DB_PASSWORD: secret
+        run: |
+          for d in docker/*/; do
+            args=(-f "${d}compose.yml")
+            if [ -f "${d}.env.example" ]; then args+=(--env-file "${d}.env.example"); fi
+            echo "→ $d"
+            docker compose "${args[@]}" --profile tools config -q
+          done
+
+  workflows:
+    name: actionlint (pipeline templates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color .github/workflows/*.yml pipelines/*/.github/workflows/*.yml

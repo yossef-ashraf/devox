@@ -1,0 +1,33 @@
+# Basic deploy: SSH into the server and run .scripts/deploy.sh (git pull).
+# Good for WordPress, static sites, plain PHP — anything without a build step.
+#
+# Required secrets: SSH_HOST, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_PATH
+# Optional secret:  SSH_PORT (defaults to 22)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # manual "Run workflow" button
+
+# Never run two deploys at the same time; queue the newer one
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production # add required reviewers in Settings → Environments if you want approvals
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd "${{ secrets.SSH_PATH }}"
+            BRANCH="${{ github.ref_name }}" bash ./.scripts/deploy.sh

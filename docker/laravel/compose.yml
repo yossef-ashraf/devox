@@ -1,0 +1,107 @@
+# Laravel development stack: PHP-FPM 8.3 + Nginx + MySQL 8.4 + Redis 7
+#                            + queue worker + scheduler (+ phpMyAdmin, Mailpit)
+#
+# Copy Dockerfile, compose.yml and docker/ into your Laravel project root, then:
+#   1. In Laravel's .env set:  DB_HOST=mysql  REDIS_HOST=redis  MAIL_HOST=mailpit MAIL_PORT=1025
+#   2. docker compose up -d --build
+#   3. docker compose exec app composer install
+#      docker compose exec app php artisan key:generate
+#      docker compose exec app php artisan migrate
+#   → http://localhost:8000
+#
+# Compose reads DB_DATABASE / DB_USERNAME / DB_PASSWORD from the same .env Laravel uses.
+#   ⚠ DB_USERNAME must NOT be "root" and DB_PASSWORD must NOT be empty —
+#     the mysql image refuses to start otherwise (Laravel's default .env has both).
+x-app: &app
+  build:
+    context: .
+    target: dev
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: laravel-app-dev
+  restart: unless-stopped
+  volumes:
+    - ./:/var/www/html
+
+services:
+  app:
+    <<: *app
+    environment:
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}        # set to "debug" in .env to enable breakpoints
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets Xdebug reach your IDE on Linux too
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  queue:
+    <<: *app
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    depends_on:
+      - app
+
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD}}
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"   # for TablePlus/DBeaver on your machine
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    profiles: ["tools"]                 # docker compose --profile tools up -d
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8080}:80"
+    depends_on:
+      - mysql
+
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["tools"]                 # catches all outgoing mail → http://localhost:8025
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+volumes:
+  mysql-data:
+  redis-data:
