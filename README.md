@@ -3,6 +3,8 @@
 **From a blank Ubuntu VPS to a running, secured app in minutes.** Idempotent setup scripts,
 ready-to-run Docker stacks, GitHub Actions deploy pipelines, and the server notes you keep searching for.
 
+**📖 Read it explained (English / عربي): [yossef-ashraf.github.io/devox](https://yossef-ashraf.github.io/devox/)**: guides for every script, a system map, search and the history.
+
 ```bash
 git clone https://github.com/yossef-ashraf/devox.git devops-quick-server
 cd devops-quick-server/scripts
@@ -35,12 +37,15 @@ devops-quick-server/
 │   ├── node/                   test → build → pm2 reload
 │   └── laravel/                test → composer → migrate → optimize
 │
-└── docs/               Guides & cheat-sheets
+├── docs/               Guides & cheat-sheets
     ├── quick-reference.md      Daily commands in one page
     ├── server/                 nginx · ssl · installation
     ├── git/                    commands · ssh-deploy-keys · release-tags
     ├── laravel/                reverb-websocket · rabbitmq
-    └── tools/                  mysql · n8n · strapi · apache-benchmark · file-monitoring
+│   └── tools/                  mysql · n8n · strapi · apache-benchmark · file-monitoring
+│
+├── .AGENTS/            The Brain: bilingual guides, tree code, dependencies, timeline
+└── brain/              The Brain viewer, published to GitHub Pages
 ```
 
 ## Pick your path
@@ -57,6 +62,7 @@ devops-quick-server/
 | Fix "Permission denied (publickey)" on the server | [docs/git/ssh-deploy-keys.md](docs/git/ssh-deploy-keys.md) |
 | Get Laravel Reverb WebSockets working behind Nginx | [docs/laravel/reverb-websocket.md](docs/laravel/reverb-websocket.md) |
 | Look up a command | [docs/quick-reference.md](docs/quick-reference.md) |
+| Understand how it all fits together | [The Brain](https://yossef-ashraf.github.io/devox/) · [map](https://yossef-ashraf.github.io/devox/#/map) |
 
 ## Design principles
 
@@ -79,3 +85,4 @@ devops-quick-server/
 - Shell scripts: `bash -n` + [ShellCheck](https://www.shellcheck.net/) clean (CI runs both: [`.github/workflows/lint.yml`](.github/workflows/lint.yml)).
 - Keep scripts idempotent and Ubuntu-only. Put shared logic in `scripts/lib/common.sh`.
 - Line endings are enforced as LF by `.gitattributes`. CRLF breaks bash.
+- AI agents: read [`AGENTS.md`](AGENTS.md) first, and keep `.AGENTS/` in step with your change.

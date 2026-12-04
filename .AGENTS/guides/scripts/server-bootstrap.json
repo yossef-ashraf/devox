@@ -1,0 +1,40 @@
+{
+  "kind": "howto",
+  "title": { "en": "server-bootstrap.sh — a fresh VPS baseline", "ar": "server-bootstrap.sh — أساس أي VPS جديد" },
+  "summary": {
+    "en": "Run it once on a new server before anything else: updates, timezone, swap, firewall, fail2ban, automatic security patches and an optional deploy user.",
+    "ar": "شغّله مرة واحدة على أي سيرفر جديد قبل أي حاجة: تحديثات، وتوقيت، و swap، وفايرول، و fail2ban، وتحديثات أمنية تلقائية، ويوزر للنشر لو حبيت."
+  },
+  "files": [
+    { "path": "scripts/server-bootstrap.sh", "role": { "en": "The script", "ar": "السكربت" } },
+    { "path": "scripts/examples/bootstrap.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Upgrade and essential tools", "ar": "تحديث وأدوات أساسية" },
+      "body": { "en": "apt upgrade keeps your config files (--force-confold), then installs git, curl, htop, ncdu, jq, rsync and friends.", "ar": "apt upgrade بيحافظ على ملفات الإعدادات بتاعتك (--force-confold)، وبعدها بيسطّب git و curl و htop و ncdu و jq و rsync وأصحابهم." }
+    },
+    {
+      "title": { "en": "Swap (SWAP_SIZE, default 2G)", "ar": "Swap (SWAP_SIZE، الافتراضي 2G)" },
+      "body": { "en": "Small VPSes kill npm and composer builds when RAM runs out. A swap file plus swappiness=10 prevents that. Skipped if swap already exists; SWAP_SIZE=0 skips it.", "ar": "السيرفرات الصغيرة بتقتل بناء npm و composer لما الرام تخلص. ملف swap ومعاه swappiness=10 بيمنع ده. بيتخطى لو فيه swap أصلاً، و SWAP_SIZE=0 بيلغيه." }
+    },
+    {
+      "title": { "en": "Firewall that can't lock you out", "ar": "فايرول مش هيقفل عليك" },
+      "body": { "en": "It reads the real SSH port from sshd -T and allows it BEFORE enabling UFW, then opens 80 and 443 and denies everything else.", "ar": "بيقرا بورت SSH الحقيقي من sshd -T ويسمح بيه قبل ما يشغّل UFW، وبعدها يفتح 80 و 443 ويقفل أي حاجة تانية." }
+    },
+    {
+      "title": { "en": "fail2ban and automatic security updates", "ar": "fail2ban وتحديثات أمنية تلقائية" },
+      "body": { "en": "5 failed SSH logins in 10 minutes → banned for 1 hour. unattended-upgrades installs security patches daily.", "ar": "5 محاولات دخول SSH غلط في 10 دقايق ← حظر ساعة. و unattended-upgrades بيسطّب التحديثات الأمنية كل يوم." }
+    },
+    {
+      "title": { "en": "Deploy user (DEPLOY_USER)", "ar": "يوزر النشر (DEPLOY_USER)" },
+      "body": { "en": "Creates a sudo user in the www-data group and copies root's authorized_keys, so you can stop logging in as root.", "ar": "بيعمل يوزر sudo في جروب www-data وينسخله authorized_keys بتاعة root، فتقدر تبطّل تدخل بـ root." },
+      "code": "sudo TIMEZONE=Africa/Cairo SWAP_SIZE=4G DEPLOY_USER=deploy ./server-bootstrap.sh\npasswd deploy\nssh deploy@SERVER_IP"
+    }
+  ],
+  "pitfalls": [
+    { "en": "Your cloud provider has its own firewall (security group). Open 80/443 there too.", "ar": "شركة السيرفر عندها فايرول تاني (security group). افتح 80/443 هناك كمان." },
+    { "en": "If it says a reboot is required, reboot before installing the stack.", "ar": "لو قالك محتاج reboot، اعمل reboot قبل ما تسطّب الـ stack." }
+  ],
+  "related": ["lemp-setup", "node-setup", "how-scripts-work"]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "howto",
+  "title": { "en": "rabbitmq-setup.sh — RabbitMQ for Laravel queues", "ar": "rabbitmq-setup.sh — RabbitMQ لطوابير Laravel" },
+  "summary": {
+    "en": "Installs RabbitMQ, creates an application user, removes the default guest user, and optionally adds a Supervisor worker for a Laravel project.",
+    "ar": "بيسطّب RabbitMQ، ويعمل يوزر للتطبيق، ويشيل يوزر guest الافتراضي، ولو حبيت بيضيف worker بـ Supervisor لمشروع Laravel."
+  },
+  "files": [
+    { "path": "scripts/rabbitmq-setup.sh", "role": { "en": "The script (the old RabbitMQ.sh was notes saved as .sh)", "ar": "السكربت (RabbitMQ.sh القديم كان ملاحظات متسيفة بامتداد .sh)" } },
+    { "path": "docs/laravel/rabbitmq.md", "role": { "en": "The same steps, by hand", "ar": "نفس الخطوات، يدوي" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Broker and management UI", "ar": "الـ broker وواجهة الإدارة" },
+      "body": { "en": "Installs rabbitmq-server, waits for it to start, and enables the management UI on port 15672 (ENABLE_UI=yes).", "ar": "بيسطّب rabbitmq-server ويستنى لحد ما يقوم، ويشغّل واجهة الإدارة على بورت 15672 (ENABLE_UI=yes)." }
+    },
+    {
+      "title": { "en": "Users", "ar": "اليوزرز" },
+      "body": { "en": "Creates RABBITMQ_USER (or updates its password), gives it full rights on RABBITMQ_VHOST, and deletes guest. The password is generated if empty and saved for re-runs.", "ar": "بيعمل RABBITMQ_USER (أو يحدّث الباسورد بتاعه)، ويديله كل الصلاحيات على RABBITMQ_VHOST، ويمسح guest. الباسورد بيتولد لو فاضي وبيتحفظ لإعادة التشغيل." }
+    },
+    {
+      "title": { "en": "Laravel worker (LARAVEL_PATH)", "ar": "worker لـ Laravel (LARAVEL_PATH)" },
+      "body": { "en": "Writes a Supervisor program that runs queue:work rabbitmq with --max-time=3600, stopasgroup and a long stop wait, then prints the .env lines to paste into Laravel.", "ar": "بيكتب برنامج Supervisor بيشغّل queue:work rabbitmq مع --max-time=3600 و stopasgroup ووقت إيقاف طويل، وبعدها يطبعلك سطور .env تحطها في Laravel." },
+      "code": "sudo LARAVEL_PATH=/var/www/shop WORKER_PROCESSES=2 ./rabbitmq-setup.sh\nsudo supervisorctl status"
+    }
+  ],
+  "pitfalls": [
+    { "en": "Don't open 5672 to the internet when Laravel runs on the same server. Reach the UI through an SSH tunnel.", "ar": "متفتحش 5672 للإنترنت لو Laravel على نفس السيرفر. ادخل الواجهة عن طريق SSH tunnel." },
+    { "en": "After each deploy run php artisan queue:restart so workers load the new code.", "ar": "بعد كل نشر شغّل php artisan queue:restart عشان الـ workers تحمّل الكود الجديد." }
+  ],
+  "related": ["deploy-scripts", "docs-library"]
+}

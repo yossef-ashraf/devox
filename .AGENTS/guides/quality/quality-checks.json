@@ -1,0 +1,89 @@
+{
+  "kind": "howto",
+  "title": {
+    "en": "Quality checks and keeping the Brain current",
+    "ar": "فحوصات الجودة وتحديث الـ Brain"
+  },
+  "summary": {
+    "en": "What runs on every push (ShellCheck, compose validation, actionlint, line endings), how to run the same checks yourself, and how the Brain site is published.",
+    "ar": "إيه اللي بيشتغل مع كل push (ShellCheck، والتأكد من الـ compose، و actionlint، ونهايات السطور)، وإزاي تشغّل نفس الفحوصات بنفسك، والـ Brain بيتنشر إزاي."
+  },
+  "files": [
+    {
+      "path": ".github/workflows/lint.yml",
+      "role": {
+        "en": "The quality gate for this repository",
+        "ar": "بوابة الجودة للـ repo ده"
+      }
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "role": {
+        "en": "Publishes the Brain to GitHub Pages",
+        "ar": "بينشر الـ Brain على GitHub Pages"
+      }
+    },
+    {
+      "path": ".gitattributes",
+      "role": {
+        "en": "Forces LF line endings (CRLF breaks bash)",
+        "ar": "بيجبر نهايات السطور LF (لأن CRLF بيبوّظ bash)"
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "role": {
+        "en": "Rules for AI agents working on this repo",
+        "ar": "قواعد وكلاء الـ AI اللي بيشتغلوا على الـ repo"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": {
+        "en": "Run the checks locally",
+        "ar": "شغّل الفحوصات على جهازك"
+      },
+      "body": {
+        "en": "The same three checks CI runs.",
+        "ar": "نفس التلات فحوصات اللي الـ CI بيشغّلها."
+      },
+      "code": "for f in scripts/*.sh scripts/lib/common.sh pipelines/*/.scripts/*.sh; do bash -n \"$f\"; done\nshellcheck -x -P scripts -S warning scripts/*.sh scripts/lib/common.sh\nfor d in docker/*/; do\n  args=(-f \"${d}compose.yml\"); [ -f \"${d}.env.example\" ] && args+=(--env-file \"${d}.env.example\")\n  docker compose \"${args[@]}\" --profile tools config -q\ndone"
+    },
+    {
+      "title": {
+        "en": "How the Brain site is built",
+        "ar": "موقع الـ Brain بيتبني إزاي"
+      },
+      "body": {
+        "en": "pages.yml copies brain/ (the viewer), .AGENTS/ (renamed agents/ because Pages skips hidden folders) and docs/ into one folder and deploys it. The viewer reads brain.json and the guide JSON files at runtime, so updating the Brain means editing JSON or Markdown and pushing.",
+        "ar": "pages.yml بينسخ brain/ (العارض)، و .AGENTS/ (بيتسمّى agents/ لأن Pages بيتخطى الفولدرات المخفية)، و docs/ في فولدر واحد وينشره. والعارض بيقرا brain.json وملفات الأدلة JSON وقت الفتح، فتحديث الـ Brain معناه تعدّل JSON أو Markdown وتعمل push."
+      }
+    },
+    {
+      "title": {
+        "en": "Adding a guide",
+        "ar": "إضافة دليل"
+      },
+      "body": {
+        "en": "Create .AGENTS/guides/<module>/<id>.json with title, summary, files, steps, pitfalls and related (each text in en and ar), add the id to the module in brain.json, and add a TIMELINE.md entry for large changes.",
+        "ar": "اعمل .AGENTS/guides/<module>/<id>.json فيه title و summary و files و steps و pitfalls و related (وكل نص بالـ en والـ ar)، وضيف الـ id للـ module في brain.json، وضيف محطة في TIMELINE.md لو التغيير كبير."
+      }
+    },
+    {
+      "title": {
+        "en": "Preview the Brain locally",
+        "ar": "اعرض الـ Brain على جهازك"
+      },
+      "body": {
+        "en": "Serve the repository root with any static server and open /brain/. The viewer falls back to ../.AGENTS and ../docs when it runs from the repo.",
+        "ar": "شغّل أي static server على جذر الـ repo وافتح /brain/. والعارض بيرجع لـ ../.AGENTS و ../docs لما يشتغل من جوه الـ repo."
+      },
+      "code": "npx serve .   # then open http://localhost:3000/brain/"
+    }
+  ],
+  "related": [
+    "refactor-audit",
+    "how-scripts-work"
+  ]
+}

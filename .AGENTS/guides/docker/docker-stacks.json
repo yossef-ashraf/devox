@@ -1,0 +1,40 @@
+{
+  "kind": "concept",
+  "title": { "en": "The Docker stacks", "ar": "الـ Docker stacks" },
+  "summary": {
+    "en": "Five self-contained Compose stacks that really start: two Node APIs, two PHP setups and a full Laravel environment, all built the same way.",
+    "ar": "خمس Compose stacks مستقلة وبتقوم فعلاً: اتنين Node APIs، واتنين تجهيزات PHP، وبيئة Laravel كاملة، وكلهم متبنيين بنفس الطريقة."
+  },
+  "files": [
+    { "path": "docker/node-mongo/", "role": { "en": "Express 5 + Mongoose + MongoDB 8 (+ mongo-express)", "ar": "Express 5 و Mongoose و MongoDB 8 (و mongo-express)" } },
+    { "path": "docker/node-mysql/", "role": { "en": "Express 5 + mysql2 pool + MySQL 8.4 (+ phpMyAdmin)", "ar": "Express 5 و pool من mysql2 و MySQL 8.4 (و phpMyAdmin)" } },
+    { "path": "docker/php-apache-mysql/", "role": { "en": "PHP 8.3 + Apache, web root public/, MySQL 8.4", "ar": "PHP 8.3 و Apache، والـ web root هو public/، و MySQL 8.4" } },
+    { "path": "docker/php-nginx-mysql/", "role": { "en": "Nginx and PHP-FPM in separate containers, MySQL 8.4", "ar": "Nginx و PHP-FPM كل واحد في container، و MySQL 8.4" } },
+    { "path": "docker/laravel/", "role": { "en": "Full Laravel dev stack (see its own guide)", "ar": "بيئة تطوير Laravel كاملة (ليها دليل لوحدها)" } },
+    { "path": "docker/README.md", "role": { "en": "Commands and troubleshooting", "ar": "الأوامر وحل المشاكل" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Start any stack", "ar": "شغّل أي stack" },
+      "body": { "en": "Copy .env.example to .env, set the passwords, then build and start. Admin tools are opt-in with --profile tools.", "ar": "انسخ .env.example لـ .env، وحط الباسوردات، وبعدها اعمل build وشغّل. أدوات الإدارة اختيارية بـ --profile tools." },
+      "code": "cd docker/node-mysql\ncp .env.example .env\ndocker compose up -d --build\ncurl localhost:3000/employees\ndocker compose --profile tools up -d   # phpMyAdmin on 127.0.0.1:8080"
+    },
+    {
+      "title": { "en": "The conventions all stacks share", "ar": "القواعد اللي كل الـ stacks ماشية عليها" },
+      "body": { "en": "Secrets only in .env. Health checks, so the app waits until the database is ready, not just started. Databases are not published to the host. Admin tools bind to 127.0.0.1 only. App containers run as non-root where possible.", "ar": "الأسرار في .env بس. و health checks عشان التطبيق يستنى لحد ما الداتابيز تبقى جاهزة مش بس قامت. والداتابيز مش مفتوحة على الجهاز. وأدوات الإدارة على 127.0.0.1 بس. والـ containers بتشتغل من غير root لما ينفع." }
+    },
+    {
+      "title": { "en": "Safe example code", "ar": "كود أمثلة آمن" },
+      "body": { "en": "The PHP page uses PDO prepared statements, escapes output and redirects after POST. The old one built SQL from $_POST (SQL injection). The Node APIs validate input, return 400/404 correctly, and use a pool that reconnects.", "ar": "صفحة PHP بتستخدم PDO مع prepared statements، وبتعمل escape للعرض، وبتعمل redirect بعد الـ POST. القديمة كانت بتبني الـ SQL من $_POST (يعني SQL injection). والـ Node APIs بتراجع المدخلات، وبترجّع 400 و 404 صح، وبتستخدم pool بيعيد الاتصال." }
+    },
+    {
+      "title": { "en": "What was wrong before", "ar": "إيه اللي كان غلط قبل كده" },
+      "body": { "en": "No package.json, so the Node images could not build. The Laravel compose pointed to a Dockerfile path that didn't exist. One stack ran Nginx inside a php-fpm image with no FPM process. Images were end-of-life (node:14, php:7.2, mysql:5.7), and my.cnf used query_cache, which stops MySQL 8 from starting.", "ar": "مكانش فيه package.json، فصور Node مكانتش بتتبني. و compose بتاع Laravel كان بيشاور على مسار Dockerfile مش موجود. وفيه stack كان بيشغّل Nginx جوه صورة php-fpm من غير عملية FPM. والصور كانت منتهية الدعم (node:14 و php:7.2 و mysql:5.7)، و my.cnf كان فيه query_cache، ودي بتمنع MySQL 8 من إنه يقوم." }
+    }
+  ],
+  "pitfalls": [
+    { "en": "db/*.sql runs only when the volume is new. After changing it: docker compose down -v (this deletes the data).", "ar": "db/*.sql بيشتغل بس لما الـ volume يكون جديد. بعد ما تغيّره: docker compose down -v (ودي بتمسح الداتا)." },
+    { "en": "Changing a password in .env after the first start doesn't change it in MySQL. The user already exists.", "ar": "تغيير الباسورد في .env بعد أول تشغيل مش بيغيّره في MySQL، لأن اليوزر اتعمل خلاص." }
+  ],
+  "related": ["laravel-docker", "quality-checks"]
+}

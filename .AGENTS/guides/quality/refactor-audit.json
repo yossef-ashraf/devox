@@ -1,0 +1,38 @@
+{
+  "kind": "reference",
+  "title": { "en": "The December 2026 audit: what was broken", "ar": "مراجعة ديسمبر 2026: إيه اللي كان بايظ" },
+  "summary": {
+    "en": "Every real bug found in the old repository and how it was fixed. This is the long answer to \"why was everything rewritten?\".",
+    "ar": "كل مشكلة حقيقية اتلقت في الـ repo القديم واتصلحت إزاي. ده الرد الطويل على سؤال \"ليه كل حاجة اتكتبت من جديد؟\"."
+  },
+  "files": [
+    { "path": "scripts/README.md", "role": { "en": "Old → new script table", "ar": "جدول السكربت القديم ← الجديد" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Scripts that could never succeed", "ar": "سكربتات عمرها ما كانت هتنجح" },
+      "body": { "en": "create_default_node_app and create_self_signed_ssl were called before they were defined, so bash answered \"command not found\" every time. server-full-init.sh changed the MySQL root password to DB_PASS and then logged in with root/root, so the database and the user were never created.", "ar": "create_default_node_app و create_self_signed_ssl كانوا بيتنادوا قبل ما يتعرّفوا، فـ bash كان بيرد \"command not found\" كل مرة. و server-full-init.sh كان بيغيّر باسورد root بتاع MySQL لـ DB_PASS وبعدها يدخل بـ root/root، فالداتابيز واليوزر عمرهم ما اتعملوا." }
+    },
+    {
+      "title": { "en": "Security holes", "ar": "ثغرات أمنية" },
+      "body": { "en": "MySQL root password hard-coded to \"root\" and printed on screen. n8n ran as root with no encryption key and listened on 0.0.0.0. Every pull request deployed to production. Docker example PHP built SQL from $_POST. Databases and admin tools were published to the internet.", "ar": "باسورد root بتاع MySQL كان متثبت \"root\" وبيتطبع على الشاشة. و n8n كان شغال بـ root من غير مفتاح تشفير وبيسمع على 0.0.0.0. وكل pull request كان بينزل على الإنتاج. ومثال PHP في Docker كان بيبني الـ SQL من $_POST. والداتابيز وأدوات الإدارة كانت مفتوحة على الإنترنت." }
+    },
+    {
+      "title": { "en": "Silent failures", "ar": "فشل من غير صوت" },
+      "body": { "en": "check_success read $? after other commands had already replaced it, and printed ✅ while the script kept going. ln -s failed on every re-run, cp $TMP/.* copied the parent folder (..), and four scripts had CRLF line endings, which break bash on Linux.", "ar": "check_success كان بيقرا $? بعد ما أوامر تانية غيّرته، ويطبع ✅ والسكربت مكمّل. و ln -s كان بيفشل في كل إعادة تشغيل، و cp $TMP/.* كان بينسخ الفولدر الأب (..)، وأربع سكربتات كانت بنهايات سطور CRLF، ودي بتبوّظ bash على Linux." }
+    },
+    {
+      "title": { "en": "Things that no longer exist", "ar": "حاجات مبقتش موجودة" },
+      "body": { "en": "n8n with MongoDB or MySQL, the mongo shell (now mongosh), MongoDB repo hard-coded to jammy, node:14 / php:7.2 / mysql:5.7 images, query_cache in MySQL 8, Node 18 and PHP 8.1.", "ar": "n8n مع MongoDB أو MySQL، و mongo shell (بقى mongosh)، ومستودع MongoDB متثبت على jammy، وصور node:14 و php:7.2 و mysql:5.7، و query_cache في MySQL 8، و Node 18 و PHP 8.1." }
+    },
+    {
+      "title": { "en": "Broken references", "ar": "مراجع بايظة" },
+      "body": { "en": "The README described docs/, devops/ and database/ folders that didn't exist. INDEX.md linked a guide that was missing. The Node workflow called deploy-staging.sh, which didn't exist. The Laravel compose pointed to ./docker/Dockerfile, which didn't exist.", "ar": "الـ README كان بيوصف فولدرات docs/ و devops/ و database/ ومكانتش موجودة. و INDEX.md كان بيشاور على دليل ناقص. و workflow بتاع Node كان بينادي deploy-staging.sh ومكانش موجود. و compose بتاع Laravel كان بيشاور على ./docker/Dockerfile ومكانش موجود." }
+    },
+    {
+      "title": { "en": "Private information", "ar": "معلومات خاصة" },
+      "body": { "en": "Client project names, client domains, a client server path and a real server IP were inside docs and old Docker files. They were replaced in the files and removed from the whole git history, because the repository is public.", "ar": "أسامي مشاريع عملاء، ودومينات عملاء، ومسار سيرفر عميل، و IP سيرفر حقيقي كانوا جوه الأدلة وملفات Docker القديمة. اتغيّروا في الملفات واتشالوا من كل تاريخ git، لأن الـ repo عام." }
+    }
+  ],
+  "related": ["quality-checks", "how-scripts-work", "docker-stacks", "how-pipelines-work"]
+}

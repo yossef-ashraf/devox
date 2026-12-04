@@ -1,0 +1,42 @@
+{
+  "kind": "howto",
+  "title": { "en": "n8n-setup.sh — self-hosted n8n", "ar": "n8n-setup.sh — n8n على سيرفرك" },
+  "summary": {
+    "en": "n8n as a hardened systemd service under its own user, with SQLite or PostgreSQL, a preserved encryption key, and HTTPS from Let's Encrypt or a self-signed fallback.",
+    "ar": "n8n كخدمة systemd متأمّنة بيوزر لوحدها، مع SQLite أو PostgreSQL، ومفتاح تشفير محفوظ، و HTTPS من Let's Encrypt أو شهادة self-signed كبديل."
+  },
+  "files": [
+    { "path": "scripts/n8n-setup.sh", "role": { "en": "The script", "ar": "السكربت" } },
+    { "path": "scripts/examples/n8n.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } },
+    { "path": "docs/tools/n8n.md", "role": { "en": "The manual walkthrough", "ar": "الشرح اليدوي خطوة بخطوة" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Databases n8n really supports", "ar": "الداتابيز اللي n8n بيدعمها فعلاً" },
+      "body": { "en": "DB_TYPE=sqlite (simple, the default) or postgres (production). MongoDB was removed from n8n long ago and MySQL is deprecated, so the old script's choices could not work. Asking for mysql or mongodb now stops with a clear message.", "ar": "DB_TYPE=sqlite (بسيط، وهو الافتراضي) أو postgres (للإنتاج). MongoDB اتشال من n8n من زمان و MySQL بقى deprecated، فاختيارات السكربت القديم مكانتش هتشتغل. لو طلبت mysql أو mongodb دلوقتي، السكربت بيقف برسالة واضحة." }
+    },
+    {
+      "title": { "en": "Its own user, never root", "ar": "يوزر لوحده، عمره ما يبقى root" },
+      "body": { "en": "A system user n8n with home /var/lib/n8n. The unit uses NoNewPrivileges, PrivateTmp and ProtectSystem=full. n8n listens on 127.0.0.1 only.", "ar": "يوزر نظام اسمه n8n والـ home بتاعه /var/lib/n8n. والـ unit فيه NoNewPrivileges و PrivateTmp و ProtectSystem=full. و n8n بيسمع على 127.0.0.1 بس." }
+    },
+    {
+      "title": { "en": "The encryption key is kept", "ar": "مفتاح التشفير بيتحفظ" },
+      "body": { "en": "N8N_ENCRYPTION_KEY is generated once and read back from /etc/n8n/n8n.env on every run. Without it, every saved credential in n8n becomes unreadable. Back this file up.", "ar": "N8N_ENCRYPTION_KEY بيتولد مرة واحدة وبيتقري تاني من /etc/n8n/n8n.env في كل تشغيل. من غيره، كل الـ credentials المتسجلة في n8n مش هتتقري. خد نسخة من الملف ده." }
+    },
+    {
+      "title": { "en": "HTTPS in the right order", "ar": "HTTPS بالترتيب الصح" },
+      "body": { "en": "With a domain: an HTTP proxy site first, then certbot --nginx upgrades it. If Certbot fails (DNS not ready, port 80 closed), it falls back to a self-signed certificate. Without a domain: self-signed on the server IP. The old script ran Certbot before any Nginx site existed.", "ar": "مع دومين: موقع proxy على HTTP الأول، وبعدها certbot --nginx بيرقّيه. ولو Certbot فشل (الـ DNS لسه مش جاهز أو بورت 80 مقفول)، بيرجع لشهادة self-signed. ومن غير دومين: self-signed على IP السيرفر. السكربت القديم كان بيشغّل Certbot قبل ما أي موقع Nginx يتعمل." },
+      "code": "sudo DOMAIN=n8n.example.com SSL_EMAIL=me@example.com DB_TYPE=postgres ./n8n-setup.sh\njournalctl -u n8n -f"
+    },
+    {
+      "title": { "en": "Updating n8n", "ar": "تحديث n8n" },
+      "body": { "en": "npm i -g n8n@latest, then restart the service. Data and settings stay in /var/lib/n8n/.n8n and /etc/n8n/n8n.env.", "ar": "npm i -g n8n@latest وبعدها اعمل restart للخدمة. الداتا والإعدادات بتفضل في /var/lib/n8n/.n8n و /etc/n8n/n8n.env." },
+      "code": "sudo npm i -g n8n@latest && sudo systemctl restart n8n"
+    }
+  ],
+  "pitfalls": [
+    { "en": "Installing n8n needs about 2 GB of RAM. Add swap with server-bootstrap.sh on small servers.", "ar": "تسطيب n8n محتاج حوالي 2 جيجا رام. ضيف swap بـ server-bootstrap.sh على السيرفرات الصغيرة." },
+    { "en": "systemd is required, so this script doesn't run inside Docker or plain WSL.", "ar": "لازم يكون فيه systemd، فالسكربت ده مش بيشتغل جوه Docker أو WSL العادي." }
+  ],
+  "related": ["how-scripts-work", "ssl-setup", "server-bootstrap"]
+}

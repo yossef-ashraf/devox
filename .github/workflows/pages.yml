@@ -1,0 +1,77 @@
+name: Brain (GitHub Pages)
+
+# Publishes the Brain viewer (brain/) with its data (.AGENTS/ → agents/) and the
+# Markdown it reads (docs/ and the README files) to GitHub Pages.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'brain/**'
+      - '.AGENTS/**'
+      - 'docs/**'
+      - '**/README.md'
+      - 'AGENTS.md'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Brain JSON
+        run: |
+          node -e '
+            const fs = require("fs");
+            const brain = JSON.parse(fs.readFileSync(".AGENTS/brain.json", "utf8"));
+            let bad = 0;
+            for (const m of brain.modules) {
+              for (const id of m.guides) {
+                const f = `.AGENTS/guides/${m.id}/${id}.json`;
+                try { JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.error(`::error file=${f}::${e.message}`); bad++; }
+              }
+              for (const d of m.docs) {
+                if (!fs.existsSync(d.file)) { console.error(`::error::missing doc ${d.file}`); bad++; }
+              }
+            }
+            process.exit(bad ? 1 : 0);
+          '
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/agents
+          cp -r brain/. _site/
+          cp -r .AGENTS/. _site/agents/
+          cp -r docs _site/docs
+          cp README.md AGENTS.md _site/
+          for d in scripts docker pipelines; do
+            mkdir -p "_site/$d" && cp "$d/README.md" "_site/$d/"
+          done
+          touch _site/.nojekyll
+          find _site -type f | sort
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

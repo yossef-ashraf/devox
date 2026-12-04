@@ -1,0 +1,45 @@
+{
+  "kind": "concept",
+  "title": { "en": "What devox is", "ar": "devox يعني إيه" },
+  "summary": {
+    "en": "A toolkit that takes a blank Ubuntu server to a running, secured app: setup scripts, Docker stacks, deploy pipelines and the server notes you keep searching for.",
+    "ar": "عدة شغل بتاخد سيرفر Ubuntu فاضي لحد تطبيق شغال ومتأمّن: سكربتات تجهيز، و Docker stacks، و pipelines للنشر، وملاحظات السيرفر اللي دايماً بتدوّر عليها."
+  },
+  "files": [
+    { "path": "scripts/", "role": { "en": "Shell scripts you run on the server (Ubuntu 22.04 / 24.04)", "ar": "سكربتات بتشغّلها على السيرفر (Ubuntu 22.04 / 24.04)" } },
+    { "path": "docker/", "role": { "en": "Five ready Docker Compose stacks for local development", "ar": "خمس Docker Compose stacks جاهزة للتطوير على جهازك" } },
+    { "path": "pipelines/", "role": { "en": "GitHub Actions templates that deploy over SSH on every push", "ar": "قوالب GitHub Actions بتنشر عن طريق SSH مع كل push" } },
+    { "path": "docs/", "role": { "en": "Guides and cheat-sheets: Nginx, SSL, Git, Laravel, tools", "ar": "أدلة وملخصات: Nginx و SSL و Git و Laravel وأدوات" } },
+    { "path": ".AGENTS/", "role": { "en": "This Brain: the index, the guides, the code tree and the timeline", "ar": "الـ Brain ده: الفهرس والأدلة وشجرة الكود والخط الزمني" } },
+    { "path": "brain/", "role": { "en": "The static site that shows the Brain on GitHub Pages", "ar": "الموقع الـ static اللي بيعرض الـ Brain على GitHub Pages" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Four parts, four jobs", "ar": "أربع أجزاء، أربع مهام" },
+      "body": {
+        "en": "scripts/ builds real servers, docker/ gives you the same stack on your laptop, pipelines/ ships every push to the server, and docs/ explains what happens underneath. You can use any part alone.",
+        "ar": "scripts/ بيجهّز سيرفرات حقيقية، و docker/ بيديك نفس الـ stack على اللابتوب، و pipelines/ بيرفع كل push على السيرفر، و docs/ بيشرح اللي بيحصل تحت. تقدر تستخدم أي جزء لوحده."
+      }
+    },
+    {
+      "title": { "en": "The typical journey", "ar": "الرحلة المعتادة" },
+      "body": {
+        "en": "New VPS → server-bootstrap.sh (firewall, swap, updates) → lemp-setup.sh or node-setup.sh (the stack and your app) → ssl-setup.sh (HTTPS) → copy a pipeline into your project so every push deploys itself.",
+        "ar": "سيرفر جديد ← server-bootstrap.sh (فايرول و swap وتحديثات) ← lemp-setup.sh أو node-setup.sh (الـ stack والتطبيق بتاعك) ← ssl-setup.sh (HTTPS) ← تنسخ pipeline جوه مشروعك عشان كل push ينشر نفسه."
+      },
+      "code": "git clone https://github.com/yossef-ashraf/devox.git devops-quick-server\ncd devops-quick-server/scripts\nsudo ./server-bootstrap.sh\nsudo PROJECT_NAME=shop DOMAIN=shop.example.com ENABLE_SSL=yes ./lemp-setup.sh"
+    },
+    {
+      "title": { "en": "The five rules behind everything", "ar": "القواعد الخمسة ورا كل حاجة" },
+      "body": {
+        "en": "1) Safe to re-run. 2) Fail loudly, naming the broken line. 3) Secure by default: generated passwords, no root-password MySQL, non-root processes, closed databases. 4) No secrets in git: real values live in .env files. 5) Current versions: Ubuntu 24.04, PHP 8.3, Node 22, MySQL 8.4, MongoDB 8.",
+        "ar": "1) تقدر تعيد التشغيل بأمان. 2) يفشل بصوت عالي ويقولك السطر اللي وقع. 3) آمن من الأول: باسوردات متولدة، ومفيش باسورد root لـ MySQL، وعمليات مش root، وداتابيز مقفولة. 4) مفيش أسرار في git: القيم الحقيقية في ملفات .env. 5) نسخ حديثة: Ubuntu 24.04 و PHP 8.3 و Node 22 و MySQL 8.4 و MongoDB 8."
+      }
+    }
+  ],
+  "pitfalls": [
+    { "en": "The scripts need lib/common.sh next to them. Clone the repo on the server; don't copy one script alone.", "ar": "السكربتات محتاجة lib/common.sh جنبها. اعمل clone للـ repo على السيرفر، متنسخش سكربت واحد لوحده." },
+    { "en": "Scripts are Ubuntu only. They stop on Debian, CentOS or Windows on purpose.", "ar": "السكربتات لـ Ubuntu بس. بتقف عمداً على Debian أو CentOS أو Windows." }
+  ],
+  "related": ["choose-your-path", "how-scripts-work", "docker-stacks", "how-pipelines-work"]
+}

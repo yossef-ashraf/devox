@@ -1,0 +1,49 @@
+{
+  "kind": "howto",
+  "title": { "en": "lemp-setup.sh — PHP, WordPress, Laravel", "ar": "lemp-setup.sh — PHP و WordPress و Laravel" },
+  "summary": {
+    "en": "Nginx + MySQL + PHP-FPM + Composer, then your code from git, a ZIP or a placeholder page, with SQL import, Laravel auto-setup, safe permissions and optional HTTPS.",
+    "ar": "Nginx و MySQL و PHP-FPM و Composer، وبعدها الكود بتاعك من git أو ZIP أو صفحة مؤقتة، مع استيراد SQL، وتجهيز Laravel أوتوماتيك، وصلاحيات آمنة، و HTTPS لو حبيت."
+  },
+  "files": [
+    { "path": "scripts/lemp-setup.sh", "role": { "en": "The script (replaces server-init, server-full-init, server-start and its duplicate)", "ar": "السكربت (بدل server-init و server-full-init و server-start والنسخة المكررة منه)" } },
+    { "path": "scripts/examples/lemp.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Main settings", "ar": "أهم الإعدادات" },
+      "body": { "en": "PROJECT_NAME (folder /var/www/<name>), DOMAIN (space separated, \"_\" = any), PHP_VERSION (8.3), DB_NAME/DB_USER/DB_PASS, one source (GIT_REPO_URL + GIT_BRANCH, or ZIP_FILE_PATH), SQL_FILE_PATH, ENABLE_SSL + SSL_EMAIL.", "ar": "PROJECT_NAME (الفولدر /var/www/<name>)، و DOMAIN (مفصولة بمسافة، \"_\" يعني أي حاجة)، و PHP_VERSION (8.3)، و DB_NAME/DB_USER/DB_PASS، ومصدر واحد (GIT_REPO_URL مع GIT_BRANCH، أو ZIP_FILE_PATH)، و SQL_FILE_PATH، و ENABLE_SSL مع SSL_EMAIL." }
+    },
+    {
+      "title": { "en": "PHP comes from Ubuntu when it can", "ar": "PHP بيتجاب من Ubuntu لو ينفع" },
+      "body": { "en": "If php8.3-fpm exists in Ubuntu's own repos (24.04) it is used. Only if it doesn't, ppa:ondrej/php is added. Extensions: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache.", "ar": "لو php8.3-fpm موجود في مستودعات Ubuntu نفسها (24.04) بيتستخدم. ولو مش موجود بس، بيضاف ppa:ondrej/php. الإضافات: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache." }
+    },
+    {
+      "title": { "en": "Composer with a verified checksum", "ar": "Composer مع التأكد من الـ checksum" },
+      "body": { "en": "The installer is downloaded and its SHA-384 compared with the official signature before it runs. A mismatch stops the script.", "ar": "الـ installer بيتنزل ويتقارن الـ SHA-384 بتاعه بالتوقيع الرسمي قبل ما يشتغل. لو مش متطابق، السكربت بيقف." }
+    },
+    {
+      "title": { "en": "Your code: git → ZIP → placeholder", "ar": "الكود بتاعك: git ← ZIP ← صفحة مؤقتة" },
+      "body": { "en": "git clone runs as your user (so your deploy key works); a second run does git pull --ff-only. A ZIP is unpacked, a single wrapping folder is flattened, and dotfiles like .env and .htaccess are kept. With no source you get a placeholder page that tests the database.", "ar": "git clone بيشتغل باليوزر بتاعك (عشان الـ deploy key بتاعك يشتغل)، والتشغيل التاني بيعمل git pull --ff-only. الـ ZIP بيتفك، ولو جواه فولدر واحد بيتفرد، والملفات اللي بتبدأ بنقطة زي .env و .htaccess بتفضل. ومن غير مصدر بتاخد صفحة مؤقتة بتختبر الداتابيز." }
+    },
+    {
+      "title": { "en": "Laravel is detected and prepared", "ar": "Laravel بيتعرف وبيتجهز" },
+      "body": { "en": "If artisan exists: composer install --no-dev, .env created from .env.example (only if missing) with APP_ENV=production, APP_DEBUG=false and the database credentials, php artisan key:generate, and Nginx serves public/. Migrations are left to you on purpose.", "ar": "لو فيه artisan: composer install --no-dev، و .env بيتعمل من .env.example (لو مش موجود بس) فيه APP_ENV=production و APP_DEBUG=false وبيانات الداتابيز، و php artisan key:generate، و Nginx بيعرض public/. الـ migrations متسابة ليك بقصد." },
+      "code": "cd /var/www/shop && php artisan migrate --force"
+    },
+    {
+      "title": { "en": "Permissions", "ar": "الصلاحيات" },
+      "body": { "en": "Owner = your user, group = www-data. chmod u=rwX,go=rX gives folders 755 and files 644 but keeps vendor/bin and artisan executable. storage/, bootstrap/cache and wp-content/uploads get group write. .env and wp-config.php become 640.", "ar": "المالك = اليوزر بتاعك، والجروب = www-data. و chmod u=rwX,go=rX بيدي الفولدرات 755 والملفات 644 بس بيسيب vendor/bin و artisan قابلين للتشغيل. و storage/ و bootstrap/cache و wp-content/uploads بياخدوا كتابة للجروب. و .env و wp-config.php بيبقوا 640." }
+    },
+    {
+      "title": { "en": "Nginx site and HTTPS", "ar": "موقع Nginx و HTTPS" },
+      "body": { "en": "Writes /etc/nginx/sites-available/<project> (try_files to index.php, static cache, hidden files denied except /.well-known), disables the default site, runs nginx -t, reloads. With ENABLE_SSL=yes and a real domain, Certbot adds HTTPS and the redirect.", "ar": "بيكتب /etc/nginx/sites-available/<project> (try_files لـ index.php، وكاش للملفات الثابتة، ومنع الملفات المخفية ما عدا /.well-known)، ويقفل الموقع الافتراضي، ويشغّل nginx -t، ويعمل reload. ومع ENABLE_SSL=yes ودومين حقيقي، Certbot بيضيف HTTPS والتحويل." }
+    }
+  ],
+  "pitfalls": [
+    { "en": "A private repo needs a deploy key on the server first (see ssh-deploy-keys).", "ar": "الـ repo الخاص محتاج deploy key على السيرفر الأول (شوف ssh-deploy-keys)." },
+    { "en": "SQL import runs every time SQL_FILE_PATH is set. Remove it from your config after the first import.", "ar": "استيراد الـ SQL بيشتغل كل مرة SQL_FILE_PATH متحدد. شيله من الإعدادات بعد أول استيراد." },
+    { "en": "Re-running rewrites the Nginx file. Put your own custom rules in a separate include file.", "ar": "إعادة التشغيل بتعيد كتابة ملف Nginx. حط القواعد الخاصة بيك في ملف include لوحده." }
+  ],
+  "related": ["how-scripts-work", "ssl-setup", "deploy-scripts", "docs-library"]
+}

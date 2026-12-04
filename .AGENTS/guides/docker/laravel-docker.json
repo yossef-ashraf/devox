@@ -1,0 +1,39 @@
+{
+  "kind": "howto",
+  "title": { "en": "The Laravel Docker stack", "ar": "الـ Laravel Docker stack" },
+  "summary": {
+    "en": "PHP-FPM 8.3, Nginx, MySQL 8.4, Redis 7, a queue worker and the scheduler, with Xdebug on demand, Mailpit, and a production build target.",
+    "ar": "PHP-FPM 8.3 و Nginx و MySQL 8.4 و Redis 7، و queue worker والـ scheduler، مع Xdebug وقت ما تحتاجه، و Mailpit، وهدف build للإنتاج."
+  },
+  "files": [
+    { "path": "docker/laravel/Dockerfile", "role": { "en": "Targets: base, dev (Xdebug), prod (code and vendor baked in)", "ar": "الأهداف: base و dev (فيه Xdebug) و prod (الكود و vendor جواه)" } },
+    { "path": "docker/laravel/compose.yml", "role": { "en": "The services; app, queue and scheduler share one image via a YAML anchor", "ar": "الخدمات، والـ app والـ queue والـ scheduler بيشاركوا صورة واحدة عن طريق YAML anchor" } },
+    { "path": "docker/laravel/docker/", "role": { "en": "nginx/default.conf, php/local.ini, php/xdebug.ini, mysql/my.cnf", "ar": "nginx/default.conf و php/local.ini و php/xdebug.ini و mysql/my.cnf" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Drop it into a Laravel project", "ar": "حطه جوه مشروع Laravel" },
+      "body": { "en": "Copy Dockerfile, compose.yml, .dockerignore and docker/ into the project root. Compose reads DB_DATABASE, DB_USERNAME and DB_PASSWORD from the same .env that Laravel uses.", "ar": "انسخ Dockerfile و compose.yml و .dockerignore و docker/ في جذر المشروع. و Compose بيقرا DB_DATABASE و DB_USERNAME و DB_PASSWORD من نفس الـ .env اللي Laravel بيستخدمه." },
+      "code": "# .env\nDB_HOST=mysql\nDB_USERNAME=laravel\nDB_PASSWORD=secret\nREDIS_HOST=redis\nMAIL_HOST=mailpit\nMAIL_PORT=1025"
+    },
+    {
+      "title": { "en": "First start", "ar": "أول تشغيل" },
+      "body": { "en": "Build, install dependencies inside the container, generate the key and migrate.", "ar": "اعمل build، وسطّب الـ dependencies جوه الـ container، وولّد المفتاح، واعمل migrate." },
+      "code": "docker compose up -d --build\ndocker compose exec app composer install\ndocker compose exec app php artisan key:generate\ndocker compose exec app php artisan migrate\n# → http://localhost:8000"
+    },
+    {
+      "title": { "en": "Xdebug on demand", "ar": "Xdebug وقت ما تحتاجه" },
+      "body": { "en": "Off by default, so it costs nothing. Set XDEBUG_MODE=debug in .env and run docker compose up -d. In your IDE: listen on port 9003, path mapping project root → /var/www/html.", "ar": "مقفول افتراضياً فمش بياخد أي حاجة من السرعة. حط XDEBUG_MODE=debug في .env وشغّل docker compose up -d. وفي الـ IDE: اسمع على بورت 9003، و path mapping من جذر المشروع لـ /var/www/html." }
+    },
+    {
+      "title": { "en": "Production image", "ar": "صورة الإنتاج" },
+      "body": { "en": "docker build --target prod uses php.ini-production, copies the code, and runs composer install --no-dev. No Xdebug, nothing mounted.", "ar": "docker build --target prod بيستخدم php.ini-production، وبينسخ الكود، وبيعمل composer install --no-dev. مفيش Xdebug ومفيش حاجة متركبة من بره." },
+      "code": "docker build --target prod -t my-app ."
+    }
+  ],
+  "pitfalls": [
+    { "en": "DB_USERNAME must not be root and DB_PASSWORD must not be empty. Laravel's default .env has both, and the mysql image refuses to start with them.", "ar": "DB_USERNAME ممنوع يكون root و DB_PASSWORD ممنوع يكون فاضي. الـ .env الافتراضي بتاع Laravel فيه الاتنين، وصورة mysql بترفض تقوم بيهم." },
+    { "en": "Permission errors on Linux: build with your IDs: UID=$(id -u) GID=$(id -g) docker compose build.", "ar": "مشاكل صلاحيات على Linux: اعمل build بالـ IDs بتاعتك: UID=$(id -u) GID=$(id -g) docker compose build." }
+  ],
+  "related": ["docker-stacks", "deploy-scripts"]
+}

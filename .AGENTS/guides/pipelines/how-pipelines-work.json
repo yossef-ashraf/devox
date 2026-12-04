@@ -1,0 +1,39 @@
+{
+  "kind": "concept",
+  "title": { "en": "How the deploy pipelines work", "ar": "الـ pipelines بتنشر إزاي" },
+  "summary": {
+    "en": "A push to main runs the tests on GitHub; if they pass, GitHub logs into your server over SSH and runs .scripts/deploy.sh inside your repo. Pull requests only run tests.",
+    "ar": "الـ push على main بيشغّل الاختبارات على GitHub، ولو نجحت، GitHub بيدخل السيرفر بتاعك بـ SSH ويشغّل .scripts/deploy.sh جوه الـ repo بتاعك. والـ pull requests بتشغّل الاختبارات بس."
+  },
+  "files": [
+    { "path": "pipelines/basic/", "role": { "en": "No build: git reset to origin (WordPress, static, plain PHP)", "ar": "من غير build: git reset على origin (WordPress و static و PHP عادي)" } },
+    { "path": "pipelines/node/", "role": { "en": "npm ci, lint, test, build on GitHub, then pm2 reload on the server", "ar": "npm ci و lint و test و build على GitHub، وبعدها pm2 reload على السيرفر" } },
+    { "path": "pipelines/laravel/", "role": { "en": "Tests against MySQL + Redis, then the Laravel deploy", "ar": "اختبارات على MySQL و Redis، وبعدها نشر Laravel" } },
+    { "path": "pipelines/README.md", "role": { "en": "Setup steps, secrets and troubleshooting", "ar": "خطوات التجهيز والـ secrets وحل المشاكل" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "1. Copy a template", "ar": "1. انسخ قالب" },
+      "body": { "en": "Copy .github/ and .scripts/ from the template folder into your project root and chmod +x the deploy script.", "ar": "انسخ .github/ و .scripts/ من فولدر القالب لجذر مشروعك، واعمل chmod +x لسكربت النشر." },
+      "code": "cp -r devops-quick-server/pipelines/laravel/.github .\ncp -r devops-quick-server/pipelines/laravel/.scripts .\nchmod +x .scripts/deploy.sh"
+    },
+    {
+      "title": { "en": "2. The server can pull", "ar": "2. السيرفر يقدر يعمل pull" },
+      "body": { "en": "Clone the project on the server once, with a deploy key if it's private, and create its .env there. .env is never in git.", "ar": "اعمل clone للمشروع على السيرفر مرة واحدة، بـ deploy key لو الـ repo خاص، واعمل الـ .env بتاعه هناك. والـ .env عمره ما بيبقى في git." }
+    },
+    {
+      "title": { "en": "3. GitHub can log in", "ar": "3. GitHub يقدر يدخل" },
+      "body": { "en": "Make an SSH key pair for GitHub Actions. The public key goes into the server's authorized_keys, and the private key goes into the SSH_PRIVATE_KEY secret, next to SSH_HOST, SSH_USERNAME, SSH_PATH and SSH_PORT (optional).", "ar": "اعمل مفتاح SSH لـ GitHub Actions. المفتاح العام يتحط في authorized_keys على السيرفر، والخاص يتحط في secret اسمه SSH_PRIVATE_KEY، جنب SSH_HOST و SSH_USERNAME و SSH_PATH و SSH_PORT (اختياري)." },
+      "code": "ssh-keygen -t ed25519 -C github-actions -f ./gha_deploy -N \"\"\nssh-copy-id -i ./gha_deploy.pub user@server"
+    },
+    {
+      "title": { "en": "Safety built in", "ar": "أمان متبني جواه" },
+      "body": { "en": "Pull requests never deploy (the old templates deployed every PR to production). concurrency queues deploys so two never overlap. environment: production lets you require a manual approval. appleboy/ssh-action@v1 is pinned instead of @master.", "ar": "الـ pull requests عمرها ما بتنشر (القوالب القديمة كانت بتنشر كل PR على الإنتاج). و concurrency بيخلي النشر في طابور فمفيش اتنين يتداخلوا. و environment: production بيخليك تطلب موافقة يدوية. و appleboy/ssh-action@v1 متثبت بدل @master." }
+    }
+  ],
+  "pitfalls": [
+    { "en": "Your branch is master? Change branches: [main] and BRANCH=main in the workflow.", "ar": "الـ branch بتاعك اسمه master؟ غيّر branches: [main] و BRANCH=main في الـ workflow." },
+    { "en": "Node installed with nvm isn't on the PATH of non-interactive SSH. Add source ~/.nvm/nvm.sh before the deploy line.", "ar": "Node المتسطب بـ nvm مش موجود في الـ PATH بتاع SSH غير التفاعلي. ضيف source ~/.nvm/nvm.sh قبل سطر النشر." }
+  ],
+  "related": ["deploy-scripts", "lemp-setup", "node-setup"]
+}

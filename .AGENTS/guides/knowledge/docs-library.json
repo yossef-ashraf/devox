@@ -1,0 +1,31 @@
+{
+  "kind": "reference",
+  "title": { "en": "The docs library", "ar": "مكتبة الأدلة" },
+  "summary": {
+    "en": "What each guide in docs/ answers, so you open the right one. Every doc can also be read inside this Brain from the module list.",
+    "ar": "كل دليل في docs/ بيجاوب على إيه، عشان تفتح الصح. وكل دليل ممكن يتقري جوه الـ Brain ده من قايمة الأقسام."
+  },
+  "files": [
+    { "path": "docs/quick-reference.md", "role": { "en": "Daily commands on one page", "ar": "أوامر كل يوم في صفحة واحدة" } },
+    { "path": "docs/server/nginx.md", "role": { "en": "Server blocks for PHP, HTTPS and reverse proxy, plus a 502/413/404 table", "ar": "server blocks لـ PHP و HTTPS و reverse proxy، وجدول لـ 502 و 413 و 404" } },
+    { "path": "docs/server/ssl.md", "role": { "en": "Let's Encrypt and paid certificates (CSR → validation → bundle → verify)", "ar": "Let's Encrypt والشهادات المدفوعة (CSR ← تحقق ← bundle ← تأكيد)" } },
+    { "path": "docs/server/installation.md", "role": { "en": "Installing Nginx, Node, Composer and PHP extensions by hand", "ar": "تسطيب Nginx و Node و Composer وإضافات PHP يدوي" } },
+    { "path": "docs/git/commands.md", "role": { "en": "Git grouped by task, including the undo table", "ar": "Git متقسم على حسب المهمة، ومعاه جدول التراجع" } },
+    { "path": "docs/git/ssh-deploy-keys.md", "role": { "en": "Fixing \"Permission denied (publickey)\" on servers", "ar": "حل \"Permission denied (publickey)\" على السيرفرات" } },
+    { "path": "docs/git/release-tags.md", "role": { "en": "Tags and GitHub releases", "ar": "الـ tags والـ releases على GitHub" } },
+    { "path": "docs/laravel/reverb-websocket.md", "role": { "en": "Laravel Reverb behind Nginx on a custom SSL port", "ar": "Laravel Reverb ورا Nginx على بورت SSL مخصوص" } },
+    { "path": "docs/laravel/rabbitmq.md", "role": { "en": "RabbitMQ + Supervisor for Laravel queues", "ar": "RabbitMQ و Supervisor لطوابير Laravel" } },
+    { "path": "docs/tools/mysql.md", "role": { "en": "MySQL users, backups and restores", "ar": "يوزرز MySQL والنسخ الاحتياطي والاسترجاع" } },
+    { "path": "docs/tools/n8n.md", "role": { "en": "n8n by hand (the script automates it)", "ar": "n8n يدوي (والسكربت بيعمله أوتوماتيك)" } },
+    { "path": "docs/tools/strapi.md", "role": { "en": "Strapi + Vite deployment", "ar": "نشر Strapi مع Vite" } },
+    { "path": "docs/tools/apache-benchmark.md", "role": { "en": "Load testing with ab", "ar": "اختبار الضغط بـ ab" } },
+    { "path": "docs/tools/file-monitoring.md", "role": { "en": "Watching file changes with inotify-tools", "ar": "مراقبة تغييرات الملفات بـ inotify-tools" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "How the library was cleaned", "ar": "المكتبة اتنضفت إزاي" },
+      "body": { "en": "Three overlapping SSL guides became ssl.md, and two Nginx guides became nginx.md. The git notes were rewritten (the old release-tags file was a pasted chat answer). EOL versions were updated (Node 18 → 22, PHP 8.1 → 8.3, docker-compose → docker compose). Real client domains, paths and a server IP were replaced with example values.", "ar": "تلات أدلة SSL متكررة بقوا ssl.md، واتنين Nginx بقوا nginx.md. وملاحظات git اتكتبت من جديد (ملف release-tags القديم كان رد شات متنسخ). والنسخ المنتهية اتحدّثت (Node 18 ← 22، و PHP 8.1 ← 8.3، و docker-compose ← docker compose). ودومينات ومسارات عملاء حقيقيين و IP سيرفر اتغيّروا لقيم أمثلة." }
+    }
+  ],
+  "related": ["choose-your-path", "refactor-audit"]
+}

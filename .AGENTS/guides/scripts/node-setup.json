@@ -1,0 +1,44 @@
+{
+  "kind": "howto",
+  "title": { "en": "node-setup.sh — Node.js + PM2 + Nginx", "ar": "node-setup.sh — Node.js و PM2 و Nginx" },
+  "summary": {
+    "en": "Installs Node from NodeSource and PM2, runs your app as your own user and restarts it on boot, puts Nginx in front, and can create a MySQL or MongoDB 8 database.",
+    "ar": "بيسطّب Node من NodeSource و PM2، ويشغّل تطبيقك باليوزر بتاعك ويقومه تاني مع الريستارت، ويحط Nginx قدامه، وممكن يعمل داتابيز MySQL أو MongoDB 8."
+  },
+  "files": [
+    { "path": "scripts/node-setup.sh", "role": { "en": "The script (replaces node-init.sh)", "ar": "السكربت (بدل node-init.sh)" } },
+    { "path": "scripts/examples/node.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } }
+  ],
+  "steps": [
+    {
+      "title": { "en": "Settings", "ar": "الإعدادات" },
+      "body": { "en": "PROJECT_NAME, DOMAIN, NODE_VERSION (22), APP_PORT (3000), DB_TYPE (mysql | mongodb | none), the source (GIT_REPO_URL / ZIP_FILE_PATH), BUILD_CMD (e.g. \"npm run build\"), START_SCRIPT (start).", "ar": "PROJECT_NAME و DOMAIN و NODE_VERSION (22) و APP_PORT (3000) و DB_TYPE (mysql أو mongodb أو none)، والمصدر (GIT_REPO_URL أو ZIP_FILE_PATH)، و BUILD_CMD (زي \"npm run build\")، و START_SCRIPT (start)." }
+    },
+    {
+      "title": { "en": "Database", "ar": "الداتابيز" },
+      "body": { "en": "MySQL: database + user, optional SQL import. MongoDB: official 8.0 repo for jammy or noble, user created with mongosh (the password is passed through an environment variable, never pasted into JavaScript), optional JSON import with mongoimport.", "ar": "MySQL: داتابيز ويوزر، واستيراد SQL لو حبيت. MongoDB: المستودع الرسمي لـ 8.0 على jammy أو noble، واليوزر بيتعمل بـ mongosh (الباسورد بيتبعت في متغير بيئة، عمره ما بيتحط جوه الـ JavaScript)، واستيراد JSON بـ mongoimport لو حبيت." }
+    },
+    {
+      "title": { "en": ".env with DATABASE_URL", "ar": ".env فيه DATABASE_URL" },
+      "body": { "en": "PORT, NODE_ENV, DB_TYPE and DATABASE_URL are written to the project's .env once (mode 640). Your later edits are never overwritten.", "ar": "PORT و NODE_ENV و DB_TYPE و DATABASE_URL بيتكتبوا في .env بتاع المشروع مرة واحدة (صلاحية 640). وتعديلاتك بعد كده عمرها ما بتتمسح." }
+    },
+    {
+      "title": { "en": "Starter app when there is no source", "ar": "تطبيق مبدئي لو مفيش مصدر" },
+      "body": { "en": "A small Express app with /health that really pings the database. It starts with node --env-file=.env, so no credentials live in the code (the old app had them inside app.js).", "ar": "تطبيق Express صغير فيه /health بيعمل ping حقيقي للداتابيز. بيشتغل بـ node --env-file=.env، فمفيش بيانات دخول جوه الكود (التطبيق القديم كان حاطها جوه app.js)." }
+    },
+    {
+      "title": { "en": "PM2 as your user, on boot", "ar": "PM2 باليوزر بتاعك ومع الريستارت" },
+      "body": { "en": "npm ci (or install), BUILD_CMD, then pm2 start or pm2 restart as APP_USER, pm2 save, and pm2 startup systemd -u <user>. The app listens on 127.0.0.1 only; Nginx is the only way in.", "ar": "npm ci (أو install)، و BUILD_CMD، وبعدها pm2 start أو pm2 restart باليوزر APP_USER، و pm2 save، و pm2 startup systemd -u <user>. التطبيق بيسمع على 127.0.0.1 بس، و Nginx هو الطريق الوحيد ليه." },
+      "code": "sudo -u $USER pm2 status\nsudo -u $USER pm2 logs myapp"
+    },
+    {
+      "title": { "en": "Nginx reverse proxy", "ar": "Nginx كـ reverse proxy" },
+      "body": { "en": "A shared WebSocket map (conf.d/connection-upgrade.conf) plus a proxy site with X-Forwarded-* headers and a 300-second timeout. ENABLE_SSL=yes adds Let's Encrypt.", "ar": "map مشترك للـ WebSocket (conf.d/connection-upgrade.conf) وموقع proxy فيه هيدرز X-Forwarded-* و timeout مدته 300 ثانية. و ENABLE_SSL=yes بيضيف Let's Encrypt." }
+    }
+  ],
+  "pitfalls": [
+    { "en": "MongoDB starts with authentication OFF. Turn on security.authorization in /etc/mongod.conf after creating an admin user.", "ar": "MongoDB بيبدأ والـ authentication مقفول. شغّل security.authorization في /etc/mongod.conf بعد ما تعمل يوزر admin." },
+    { "en": "If your app doesn't answer on / (for example an API that returns 404), the script only warns. Check pm2 logs.", "ar": "لو تطبيقك مش بيرد على / (زي API بيرجّع 404)، السكربت بيحذّر بس. راجع pm2 logs." }
+  ],
+  "related": ["how-scripts-work", "deploy-scripts", "ssl-setup"]
+}
