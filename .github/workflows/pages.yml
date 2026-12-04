@@ -32,6 +32,7 @@ jobs:
 
       - name: Validate Brain JSON
         run: |
+          # shellcheck disable=SC2016  # ${...} below is JavaScript, not shell
           node -e '
             const fs = require("fs");
             const brain = JSON.parse(fs.readFileSync(".AGENTS/brain.json", "utf8"));
