@@ -1,32 +1,308 @@
 {
   "kind": "howto",
-  "title": { "en": "rabbitmq-setup.sh — RabbitMQ for Laravel queues", "ar": "rabbitmq-setup.sh — RabbitMQ لطوابير Laravel" },
+  "title": {
+    "en": "rabbitmq-setup.sh — RabbitMQ for Laravel queues",
+    "ar": "rabbitmq-setup.sh — RabbitMQ لطوابير Laravel"
+  },
   "summary": {
     "en": "Installs RabbitMQ, creates an application user, removes the default guest user, and optionally adds a Supervisor worker for a Laravel project.",
     "ar": "بيسطّب RabbitMQ، ويعمل يوزر للتطبيق، ويشيل يوزر guest الافتراضي، ولو حبيت بيضيف worker بـ Supervisor لمشروع Laravel."
   },
   "files": [
-    { "path": "scripts/rabbitmq-setup.sh", "role": { "en": "The script (the old RabbitMQ.sh was notes saved as .sh)", "ar": "السكربت (RabbitMQ.sh القديم كان ملاحظات متسيفة بامتداد .sh)" } },
-    { "path": "docs/laravel/rabbitmq.md", "role": { "en": "The same steps, by hand", "ar": "نفس الخطوات، يدوي" } }
+    {
+      "path": "scripts/rabbitmq-setup.sh",
+      "role": {
+        "en": "The script (the old RabbitMQ.sh was notes saved as .sh)",
+        "ar": "السكربت (RabbitMQ.sh القديم كان ملاحظات متسيفة بامتداد .sh)"
+      }
+    },
+    {
+      "path": "docs/laravel/rabbitmq.md",
+      "role": {
+        "en": "The same steps, by hand",
+        "ar": "نفس الخطوات، يدوي"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Broker and management UI", "ar": "الـ broker وواجهة الإدارة" },
-      "body": { "en": "Installs rabbitmq-server, waits for it to start, and enables the management UI on port 15672 (ENABLE_UI=yes).", "ar": "بيسطّب rabbitmq-server ويستنى لحد ما يقوم، ويشغّل واجهة الإدارة على بورت 15672 (ENABLE_UI=yes)." }
+      "title": {
+        "en": "Broker and management UI",
+        "ar": "الـ broker وواجهة الإدارة"
+      },
+      "body": {
+        "en": "Installs rabbitmq-server, waits for it to start, and enables the management UI on port 15672 (ENABLE_UI=yes).",
+        "ar": "بيسطّب rabbitmq-server ويستنى لحد ما يقوم، ويشغّل واجهة الإدارة على بورت 15672 (ENABLE_UI=yes)."
+      },
+      "short": {
+        "en": "Broker + UI",
+        "ar": "الـ broker والواجهة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "rmq",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "yellow",
+            "glyph": "rabbit",
+            "label": "RabbitMQ",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": ":5672",
+                  "ar": ":5672"
+                },
+                "tone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "ui",
+            "type": "block",
+            "at": [
+              16.8,
+              16.8
+            ],
+            "color": "purple",
+            "glyph": "gauge",
+            "label": "UI :15672",
+            "size": 3.4,
+            "height": 34
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "rmq",
+            "to": "ui",
+            "heads": "both"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Users", "ar": "اليوزرز" },
-      "body": { "en": "Creates RABBITMQ_USER (or updates its password), gives it full rights on RABBITMQ_VHOST, and deletes guest. The password is generated if empty and saved for re-runs.", "ar": "بيعمل RABBITMQ_USER (أو يحدّث الباسورد بتاعه)، ويديله كل الصلاحيات على RABBITMQ_VHOST، ويمسح guest. الباسورد بيتولد لو فاضي وبيتحفظ لإعادة التشغيل." }
+      "title": {
+        "en": "Users",
+        "ar": "اليوزرز"
+      },
+      "body": {
+        "en": "Creates RABBITMQ_USER (or updates its password), gives it full rights on RABBITMQ_VHOST, and deletes guest. The password is generated if empty and saved for re-runs.",
+        "ar": "بيعمل RABBITMQ_USER (أو يحدّث الباسورد بتاعه)، ويديله كل الصلاحيات على RABBITMQ_VHOST، ويمسح guest. الباسورد بيتولد لو فاضي وبيتحفظ لإعادة التشغيل."
+      },
+      "short": {
+        "en": "Users",
+        "ar": "اليوزرز"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "user",
+            "type": "block",
+            "at": [
+              -3.5,
+              3.5
+            ],
+            "color": "blue",
+            "glyph": "user",
+            "label": "RABBITMQ\n_USER",
+            "size": 3.4,
+            "height": 34,
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "full rights on vhost",
+                  "ar": "صلاحيات كاملة"
+                },
+                "tone": "blue",
+                "icon": "key"
+              }
+            ]
+          },
+          {
+            "id": "guest",
+            "type": "block",
+            "at": [
+              6.3,
+              -6.3
+            ],
+            "color": "slab",
+            "glyph": "user",
+            "label": "guest",
+            "size": 3,
+            "height": 30,
+            "state": "dim",
+            "tags": [
+              {
+                "text": {
+                  "en": "deleted",
+                  "ar": "اتمسح"
+                },
+                "tone": "red"
+              }
+            ]
+          },
+          {
+            "id": "rmq",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "yellow",
+            "glyph": "rabbit",
+            "label": "RabbitMQ"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "user",
+            "to": "rmq",
+            "label": "vhost /"
+          },
+          {
+            "id": "b",
+            "from": "guest",
+            "to": "rmq",
+            "style": "muted",
+            "heads": "none"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Laravel worker (LARAVEL_PATH)", "ar": "worker لـ Laravel (LARAVEL_PATH)" },
-      "body": { "en": "Writes a Supervisor program that runs queue:work rabbitmq with --max-time=3600, stopasgroup and a long stop wait, then prints the .env lines to paste into Laravel.", "ar": "بيكتب برنامج Supervisor بيشغّل queue:work rabbitmq مع --max-time=3600 و stopasgroup ووقت إيقاف طويل، وبعدها يطبعلك سطور .env تحطها في Laravel." },
-      "code": "sudo LARAVEL_PATH=/var/www/shop WORKER_PROCESSES=2 ./rabbitmq-setup.sh\nsudo supervisorctl status"
+      "title": {
+        "en": "Laravel worker (LARAVEL_PATH)",
+        "ar": "worker لـ Laravel (LARAVEL_PATH)"
+      },
+      "body": {
+        "en": "Writes a Supervisor program that runs queue:work rabbitmq with --max-time=3600, stopasgroup and a long stop wait, then prints the .env lines to paste into Laravel.",
+        "ar": "بيكتب برنامج Supervisor بيشغّل queue:work rabbitmq مع --max-time=3600 و stopasgroup ووقت إيقاف طويل، وبعدها يطبعلك سطور .env تحطها في Laravel."
+      },
+      "code": "sudo LARAVEL_PATH=/var/www/shop WORKER_PROCESSES=2 ./rabbitmq-setup.sh\nsudo supervisorctl status",
+      "short": {
+        "en": "Laravel worker",
+        "ar": "worker لـ Laravel"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "purple",
+            "glyph": "code",
+            "label": "Laravel"
+          },
+          {
+            "id": "rmq",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "yellow",
+            "glyph": "rabbit",
+            "label": "RabbitMQ"
+          },
+          {
+            "id": "worker",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "refresh",
+            "label": "queue:work",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "--max-time=3600",
+                  "ar": "--max-time=3600"
+                },
+                "tone": "green",
+                "icon": "clock"
+              }
+            ]
+          },
+          {
+            "id": "sup",
+            "type": "block",
+            "at": [
+              23,
+              9
+            ],
+            "color": "slab",
+            "glyph": "settings",
+            "label": "Supervisor",
+            "size": 3.4,
+            "height": 36
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "app",
+            "to": "rmq",
+            "label": "dispatch"
+          },
+          {
+            "id": "b",
+            "from": "rmq",
+            "to": "worker"
+          },
+          {
+            "id": "c",
+            "from": "sup",
+            "to": "worker",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "kind": "write",
+            "bounce": false
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "Don't open 5672 to the internet when Laravel runs on the same server. Reach the UI through an SSH tunnel.", "ar": "متفتحش 5672 للإنترنت لو Laravel على نفس السيرفر. ادخل الواجهة عن طريق SSH tunnel." },
-    { "en": "After each deploy run php artisan queue:restart so workers load the new code.", "ar": "بعد كل نشر شغّل php artisan queue:restart عشان الـ workers تحمّل الكود الجديد." }
+    {
+      "en": "Don't open 5672 to the internet when Laravel runs on the same server. Reach the UI through an SSH tunnel.",
+      "ar": "متفتحش 5672 للإنترنت لو Laravel على نفس السيرفر. ادخل الواجهة عن طريق SSH tunnel."
+    },
+    {
+      "en": "After each deploy run php artisan queue:restart so workers load the new code.",
+      "ar": "بعد كل نشر شغّل php artisan queue:restart عشان الـ workers تحمّل الكود الجديد."
+    }
   ],
-  "related": ["deploy-scripts", "docs-library"]
+  "related": [
+    "deploy-scripts",
+    "docs-library"
+  ]
 }

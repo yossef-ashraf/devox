@@ -15,17 +15,22 @@
 - **EN:** Every Brain text has `en` and `ar`. The Arabic is simple Egyptian Arabic; technical terms (Nginx, push, deploy) stay in English.
 - **AR:** كل نص في الـ Brain ليه `en` و `ar`. العربي مصري بسيط، والمصطلحات التقنية (Nginx و push و deploy) بتفضل بالإنجليزي.
 
-## 4. Script rules / قواعد السكربتات
+## 4. Scenes / المشاهد
+
+- **EN:** A guide step may carry a `scene` (nodes, links, flows) that `brain/stage.js` draws. A step without one keeps the previous scene. Nodes: `block`, `db`, `device`, `zone`; positions are floor tiles (`at: [x, y]`, +x down-right, +y up-right). Keep 7+ tiles between block centres and keep labels short; long labels go on two lines with `\n`.
+- **AR:** خطوة الدليل ممكن يكون معاها `scene` (nodes و links و flows) و `brain/stage.js` بيرسمه. الخطوة اللي مفيهاش بتفضل على المشهد اللي قبلها. الأنواع: `block` و `db` و `device` و `zone`؛ والأماكن بالبلاطات (`at: [x, y]`، و +x تحت يمين، و +y فوق يمين). سيب 7 بلاطات أو أكتر بين البلوكات وخلي الأسامي قصيرة؛ والطويلة اقسمها سطرين بـ `\n`.
+
+## 5. Script rules / قواعد السكربتات
 
 - **EN:** `set -Eeuo pipefail`, source `lib/common.sh`, idempotent (safe to re-run), no hard-coded passwords, never print secrets except in the final summary, LF line endings. Never `grep -q` in a pipeline (pipefail + SIGPIPE); use `grep ... >/dev/null`.
 - **AR:** `set -Eeuo pipefail`، واعمل source لـ `lib/common.sh`، والسكربت يتعاد من غير مشاكل، ومن غير باسوردات متثبتة، ومتطبعش أسرار غير في الملخص الأخير، ونهايات سطور LF. وأوعى `grep -q` في pipeline (بسبب pipefail و SIGPIPE)؛ استخدم `grep ... >/dev/null`.
 
-## 5. Privacy / الخصوصية
+## 6. Privacy / الخصوصية
 
 - **EN:** The repository is public. Never commit client names, real domains, real IPs, keys or `.env` files. Use `example.com` and `203.0.113.x`. Never commit `_old_+ver/`.
 - **AR:** الـ repo عام. أوعى ترفع أسامي عملاء أو دومينات حقيقية أو IPs حقيقية أو مفاتيح أو ملفات `.env`. استخدم `example.com` و `203.0.113.x`. وأوعى ترفع `_old_+ver/`.
 
-## 6. Check before you push / افحص قبل الـ push
+## 7. Check before you push / افحص قبل الـ push
 
 ```bash
 for f in scripts/*.sh scripts/lib/common.sh pipelines/*/.scripts/*.sh; do bash -n "$f"; done

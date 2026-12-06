@@ -1,45 +1,497 @@
 {
   "kind": "concept",
-  "title": { "en": "What devox is", "ar": "devox يعني إيه" },
+  "title": {
+    "en": "What devox is",
+    "ar": "devox يعني إيه"
+  },
   "summary": {
     "en": "A toolkit that takes a blank Ubuntu server to a running, secured app: setup scripts, Docker stacks, deploy pipelines and the server notes you keep searching for.",
     "ar": "عدة شغل بتاخد سيرفر Ubuntu فاضي لحد تطبيق شغال ومتأمّن: سكربتات تجهيز، و Docker stacks، و pipelines للنشر، وملاحظات السيرفر اللي دايماً بتدوّر عليها."
   },
   "files": [
-    { "path": "scripts/", "role": { "en": "Shell scripts you run on the server (Ubuntu 22.04 / 24.04)", "ar": "سكربتات بتشغّلها على السيرفر (Ubuntu 22.04 / 24.04)" } },
-    { "path": "docker/", "role": { "en": "Five ready Docker Compose stacks for local development", "ar": "خمس Docker Compose stacks جاهزة للتطوير على جهازك" } },
-    { "path": "pipelines/", "role": { "en": "GitHub Actions templates that deploy over SSH on every push", "ar": "قوالب GitHub Actions بتنشر عن طريق SSH مع كل push" } },
-    { "path": "docs/", "role": { "en": "Guides and cheat-sheets: Nginx, SSL, Git, Laravel, tools", "ar": "أدلة وملخصات: Nginx و SSL و Git و Laravel وأدوات" } },
-    { "path": ".AGENTS/", "role": { "en": "This Brain: the index, the guides, the code tree and the timeline", "ar": "الـ Brain ده: الفهرس والأدلة وشجرة الكود والخط الزمني" } },
-    { "path": "brain/", "role": { "en": "The static site that shows the Brain on GitHub Pages", "ar": "الموقع الـ static اللي بيعرض الـ Brain على GitHub Pages" } }
-  ],
-  "steps": [
     {
-      "title": { "en": "Four parts, four jobs", "ar": "أربع أجزاء، أربع مهام" },
-      "body": {
-        "en": "scripts/ builds real servers, docker/ gives you the same stack on your laptop, pipelines/ ships every push to the server, and docs/ explains what happens underneath. You can use any part alone.",
-        "ar": "scripts/ بيجهّز سيرفرات حقيقية، و docker/ بيديك نفس الـ stack على اللابتوب، و pipelines/ بيرفع كل push على السيرفر، و docs/ بيشرح اللي بيحصل تحت. تقدر تستخدم أي جزء لوحده."
+      "path": "scripts/",
+      "role": {
+        "en": "Shell scripts you run on the server (Ubuntu 22.04 / 24.04)",
+        "ar": "سكربتات بتشغّلها على السيرفر (Ubuntu 22.04 / 24.04)"
       }
     },
     {
-      "title": { "en": "The typical journey", "ar": "الرحلة المعتادة" },
+      "path": "docker/",
+      "role": {
+        "en": "Five ready Docker Compose stacks for local development",
+        "ar": "خمس Docker Compose stacks جاهزة للتطوير على جهازك"
+      }
+    },
+    {
+      "path": "pipelines/",
+      "role": {
+        "en": "GitHub Actions templates that deploy over SSH on every push",
+        "ar": "قوالب GitHub Actions بتنشر عن طريق SSH مع كل push"
+      }
+    },
+    {
+      "path": "docs/",
+      "role": {
+        "en": "Guides and cheat-sheets: Nginx, SSL, Git, Laravel, tools",
+        "ar": "أدلة وملخصات: Nginx و SSL و Git و Laravel وأدوات"
+      }
+    },
+    {
+      "path": ".AGENTS/",
+      "role": {
+        "en": "This Brain: the index, the guides, the code tree and the timeline",
+        "ar": "الـ Brain ده: الفهرس والأدلة وشجرة الكود والخط الزمني"
+      }
+    },
+    {
+      "path": "brain/",
+      "role": {
+        "en": "The static site that shows the Brain on GitHub Pages",
+        "ar": "الموقع الـ static اللي بيعرض الـ Brain على GitHub Pages"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": {
+        "en": "Four parts, four jobs",
+        "ar": "أربع أجزاء، أربع مهام"
+      },
+      "body": {
+        "en": "scripts/ builds real servers, docker/ gives you the same stack on your laptop, pipelines/ ships every push to the server, and docs/ explains what happens underneath. You can use any part alone.",
+        "ar": "scripts/ بيجهّز سيرفرات حقيقية، و docker/ بيديك نفس الـ stack على اللابتوب، و pipelines/ بيرفع كل push على السيرفر، و docs/ بيشرح اللي بيحصل تحت. تقدر تستخدم أي جزء لوحده."
+      },
+      "short": {
+        "en": "Four parts",
+        "ar": "أربع أجزاء"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "devox",
+            "type": "zone",
+            "at": [
+              0,
+              -6
+            ],
+            "span": [
+              20,
+              20
+            ],
+            "label": "DEVOX"
+          },
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              -6,
+              -10
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "docs",
+            "type": "block",
+            "at": [
+              4,
+              10
+            ],
+            "color": "orange",
+            "glyph": "book",
+            "label": "docs",
+            "tags": [
+              {
+                "text": {
+                  "en": "the notes",
+                  "ar": "الملاحظات"
+                },
+                "tone": "amber",
+                "icon": "book"
+              }
+            ]
+          },
+          {
+            "id": "docker",
+            "type": "block",
+            "at": [
+              4,
+              -2
+            ],
+            "color": "purple",
+            "glyph": "container",
+            "label": "docker",
+            "tags": [
+              {
+                "text": {
+                  "en": "your laptop",
+                  "ar": "جهازك"
+                },
+                "tone": "violet",
+                "icon": "monitor"
+              }
+            ]
+          },
+          {
+            "id": "pipelines",
+            "type": "block",
+            "at": [
+              16,
+              10
+            ],
+            "color": "green",
+            "glyph": "rocket",
+            "label": "pipelines",
+            "tags": [
+              {
+                "text": {
+                  "en": "every push",
+                  "ar": "كل push"
+                },
+                "tone": "green",
+                "icon": "rocket"
+              }
+            ]
+          },
+          {
+            "id": "scripts",
+            "type": "block",
+            "at": [
+              16,
+              -2
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "scripts",
+            "tags": [
+              {
+                "text": {
+                  "en": "real servers",
+                  "ar": "سيرفرات حقيقية"
+                },
+                "tone": "blue",
+                "icon": "server"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "you-devox",
+            "from": "you",
+            "to": "devox",
+            "label": "git clone"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "you-devox"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "en": "The typical journey",
+        "ar": "الرحلة المعتادة"
+      },
       "body": {
         "en": "New VPS → server-bootstrap.sh (firewall, swap, updates) → lemp-setup.sh or node-setup.sh (the stack and your app) → ssl-setup.sh (HTTPS) → copy a pipeline into your project so every push deploys itself.",
         "ar": "سيرفر جديد ← server-bootstrap.sh (فايرول و swap وتحديثات) ← lemp-setup.sh أو node-setup.sh (الـ stack والتطبيق بتاعك) ← ssl-setup.sh (HTTPS) ← تنسخ pipeline جوه مشروعك عشان كل push ينشر نفسه."
       },
-      "code": "git clone https://github.com/yossef-ashraf/devox.git devops-quick-server\ncd devops-quick-server/scripts\nsudo ./server-bootstrap.sh\nsudo PROJECT_NAME=shop DOMAIN=shop.example.com ENABLE_SSL=yes ./lemp-setup.sh"
+      "code": "git clone https://github.com/yossef-ashraf/devox.git devops-quick-server\ncd devops-quick-server/scripts\nsudo ./server-bootstrap.sh\nsudo PROJECT_NAME=shop DOMAIN=shop.example.com ENABLE_SSL=yes ./lemp-setup.sh",
+      "short": {
+        "en": "The journey",
+        "ar": "الرحلة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "boot",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "shield",
+            "label": "bootstrap",
+            "tags": [
+              {
+                "text": {
+                  "en": "firewall · swap",
+                  "ar": "firewall و swap"
+                },
+                "tone": "blue"
+              }
+            ]
+          },
+          {
+            "id": "stack",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "blue",
+            "glyph": "layers",
+            "label": {
+              "en": "lemp / node",
+              "ar": "lemp / node"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "your app",
+                  "ar": "تطبيقك"
+                },
+                "tone": "blue",
+                "icon": "code"
+              }
+            ]
+          },
+          {
+            "id": "ssl",
+            "type": "block",
+            "at": [
+              24.75,
+              7.25
+            ],
+            "color": "green",
+            "glyph": "lock",
+            "label": "HTTPS",
+            "size": 3.4
+          },
+          {
+            "id": "ship",
+            "type": "block",
+            "at": [
+              16.75,
+              -0.75
+            ],
+            "color": "green",
+            "glyph": "rocket",
+            "label": "pipeline",
+            "tags": [
+              {
+                "text": {
+                  "en": "push = deploy",
+                  "ar": "push = نشر"
+                },
+                "tone": "green"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "boot",
+            "label": "1"
+          },
+          {
+            "id": "b",
+            "from": "boot",
+            "to": "stack",
+            "label": "2"
+          },
+          {
+            "id": "c",
+            "from": "stack",
+            "to": "ssl",
+            "label": "3"
+          },
+          {
+            "id": "d",
+            "from": "ssl",
+            "to": "ship",
+            "label": "4"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "bounce": false,
+            "rate": 0.4
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "The five rules behind everything", "ar": "القواعد الخمسة ورا كل حاجة" },
+      "title": {
+        "en": "The five rules behind everything",
+        "ar": "القواعد الخمسة ورا كل حاجة"
+      },
       "body": {
         "en": "1) Safe to re-run. 2) Fail loudly, naming the broken line. 3) Secure by default: generated passwords, no root-password MySQL, non-root processes, closed databases. 4) No secrets in git: real values live in .env files. 5) Current versions: Ubuntu 24.04, PHP 8.3, Node 22, MySQL 8.4, MongoDB 8.",
         "ar": "1) تقدر تعيد التشغيل بأمان. 2) يفشل بصوت عالي ويقولك السطر اللي وقع. 3) آمن من الأول: باسوردات متولدة، ومفيش باسورد root لـ MySQL، وعمليات مش root، وداتابيز مقفولة. 4) مفيش أسرار في git: القيم الحقيقية في ملفات .env. 5) نسخ حديثة: Ubuntu 24.04 و PHP 8.3 و Node 22 و MySQL 8.4 و MongoDB 8."
+      },
+      "short": {
+        "en": "Five rules",
+        "ar": "خمس قواعد"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "r1",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "refresh",
+            "label": {
+              "en": "re-run",
+              "ar": "تتعاد"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "safe",
+                  "ar": "من غير مشاكل"
+                },
+                "tone": "blue"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "orange",
+            "glyph": "alert",
+            "label": {
+              "en": "fail loud",
+              "ar": "تفشل بصوت"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "names the line",
+                  "ar": "بتقول السطر"
+                },
+                "tone": "red"
+              }
+            ]
+          },
+          {
+            "id": "r3",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "shield",
+            "label": {
+              "en": "secure",
+              "ar": "آمنة"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "by default",
+                  "ar": "من الأول"
+                },
+                "tone": "green"
+              }
+            ]
+          },
+          {
+            "id": "r4",
+            "type": "block",
+            "at": [
+              13.450000000000001,
+              -5.450000000000001
+            ],
+            "color": "purple",
+            "glyph": "lock",
+            "label": {
+              "en": "no secrets",
+              "ar": "من غير أسرار"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": ".env only",
+                  "ar": ".env بس"
+                },
+                "tone": "violet"
+              }
+            ]
+          },
+          {
+            "id": "r5",
+            "type": "block",
+            "at": [
+              21.450000000000003,
+              2.549999999999999
+            ],
+            "color": "yellow",
+            "glyph": "clock",
+            "label": {
+              "en": "current",
+              "ar": "حديثة"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "Node 22 · PHP 8.3",
+                  "ar": "Node 22 · PHP 8.3"
+                },
+                "tone": "amber"
+              }
+            ]
+          }
+        ],
+        "links": [],
+        "flows": []
       }
     }
   ],
   "pitfalls": [
-    { "en": "The scripts need lib/common.sh next to them. Clone the repo on the server; don't copy one script alone.", "ar": "السكربتات محتاجة lib/common.sh جنبها. اعمل clone للـ repo على السيرفر، متنسخش سكربت واحد لوحده." },
-    { "en": "Scripts are Ubuntu only. They stop on Debian, CentOS or Windows on purpose.", "ar": "السكربتات لـ Ubuntu بس. بتقف عمداً على Debian أو CentOS أو Windows." }
+    {
+      "en": "The scripts need lib/common.sh next to them. Clone the repo on the server; don't copy one script alone.",
+      "ar": "السكربتات محتاجة lib/common.sh جنبها. اعمل clone للـ repo على السيرفر، متنسخش سكربت واحد لوحده."
+    },
+    {
+      "en": "Scripts are Ubuntu only. They stop on Debian, CentOS or Windows on purpose.",
+      "ar": "السكربتات لـ Ubuntu بس. بتقف عمداً على Debian أو CentOS أو Windows."
+    }
   ],
-  "related": ["choose-your-path", "how-scripts-work", "docker-stacks", "how-pipelines-work"]
+  "related": [
+    "choose-your-path",
+    "how-scripts-work",
+    "docker-stacks",
+    "how-pipelines-work"
+  ]
 }

@@ -25,7 +25,9 @@ devox/
 ├── brain/                        The Brain viewer (static site, no build)       | عارض الـ Brain
 │   ├── index.html                Shell + sidebar                                | الهيكل
 │   ├── style.css                 Light/dark, RTL, module colours                | التنسيق
-│   └── app.js                    Router, guide/doc renderer, map, search        | المنطق
+│   ├── app.js                    Router, guide player, docs, map, search        | المنطق
+│   ├── stage.js                  Animated isometric scenes (SVG, no libraries)  | المشاهد المتحركة
+│   └── glyphs.js                 Lucide icons used inside the scenes            | الأيقونات
 │
 ├── scripts/                      Server setup (Ubuntu 22.04 / 24.04)            | تجهيز السيرفر
 │   ├── lib/common.sh             Shared helpers: logging, args, apt, nginx,     | الدوال المشتركة

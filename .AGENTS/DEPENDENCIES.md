@@ -43,5 +43,7 @@ Everything outside this repository that the project pulls in. All of it is free 
 
 ## Brain viewer (`brain/`) / عارض الـ Brain
 
-- **EN:** No dependencies. Plain HTML, CSS and JavaScript with a small built-in Markdown renderer; no CDN, no build step, no tracking.
-- **AR:** مفيش اعتماديات. HTML و CSS و JavaScript عادي ومعاهم Markdown renderer صغير متبني جوه؛ من غير CDN ولا build ولا تتبع.
+- **EN:** No runtime dependencies. Plain HTML, CSS and JavaScript with a small built-in Markdown renderer and its own isometric scene engine (`stage.js`: CSS animations + SVG SMIL); no CDN, no build step, no tracking.
+- **AR:** مفيش اعتماديات وقت التشغيل. HTML و CSS و JavaScript عادي، ومعاهم Markdown renderer صغير ومحرّك مشاهد isometric خاص بيه (`stage.js`: أنيميشن CSS و SVG SMIL)؛ من غير CDN ولا build ولا تتبع.
+- **EN:** `glyphs.js` holds 56 icons copied from [Lucide](https://lucide.dev) (ISC license, notice kept in the file).
+- **AR:** `glyphs.js` فيه 56 أيقونة متنسخة من [Lucide](https://lucide.dev) (رخصة ISC، والإشعار موجود في الملف).

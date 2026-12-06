@@ -1,49 +1,791 @@
 {
   "kind": "concept",
-  "title": { "en": "How the scripts work", "ar": "السكربتات شغالة إزاي" },
+  "title": {
+    "en": "How the scripts work",
+    "ar": "السكربتات شغالة إزاي"
+  },
   "summary": {
     "en": "Every script loads lib/common.sh, reads its settings, checks them, then runs numbered steps. A failure stops everything and names the line, so you fix it and run again.",
     "ar": "كل سكربت بيحمّل lib/common.sh، ويقرا الإعدادات، ويراجعها، وبعدها يشغّل خطوات مترقمة. أي فشل بيوقف كل حاجة ويقولك السطر، فتصلّحه وتشغّل تاني."
   },
   "files": [
-    { "path": "scripts/lib/common.sh", "role": { "en": "Shared helpers: output, error trap, config, apt, nginx, mysql, node, ssl, firewall, credentials", "ar": "الدوال المشتركة: الطباعة، ومصيدة الأخطاء، والإعدادات، و apt و nginx و mysql و node و ssl والفايرول والباسوردات" } },
-    { "path": "scripts/examples/", "role": { "en": "Config file templates for --config", "ar": "قوالب ملفات الإعدادات لـ --config" } }
+    {
+      "path": "scripts/lib/common.sh",
+      "role": {
+        "en": "Shared helpers: output, error trap, config, apt, nginx, mysql, node, ssl, firewall, credentials",
+        "ar": "الدوال المشتركة: الطباعة، ومصيدة الأخطاء، والإعدادات، و apt و nginx و mysql و node و ssl والفايرول والباسوردات"
+      }
+    },
+    {
+      "path": "scripts/examples/",
+      "role": {
+        "en": "Config file templates for --config",
+        "ar": "قوالب ملفات الإعدادات لـ --config"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "1. Fail fast", "ar": "1. افشل بسرعة" },
-      "body": { "en": "set -Eeuo pipefail plus an ERR trap: any failing command stops the script and prints the exit code, the line number and the command. The old scripts printed ✅ and kept going after errors.", "ar": "set -Eeuo pipefail ومعاها مصيدة ERR: أي أمر يفشل بيوقف السكربت ويطبع كود الخروج ورقم السطر والأمر. السكربتات القديمة كانت بتطبع ✅ وتكمّل بعد الأخطاء." }
+      "title": {
+        "en": "1. Fail fast",
+        "ar": "1. افشل بسرعة"
+      },
+      "body": {
+        "en": "set -Eeuo pipefail plus an ERR trap: any failing command stops the script and prints the exit code, the line number and the command. The old scripts printed ✅ and kept going after errors.",
+        "ar": "set -Eeuo pipefail ومعاها مصيدة ERR: أي أمر يفشل بيوقف السكربت ويطبع كود الخروج ورقم السطر والأمر. السكربتات القديمة كانت بتطبع ✅ وتكمّل بعد الأخطاء."
+      },
+      "short": {
+        "en": "Fail fast",
+        "ar": "تقف أول ما تفشل"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": "sudo"
+          },
+          {
+            "id": "lib",
+            "type": "block",
+            "at": [
+              1,
+              15
+            ],
+            "color": "purple",
+            "glyph": "layers",
+            "label": "common.sh",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu"
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": {
+              "en": "setup.sh",
+              "ar": "setup.sh"
+            },
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "✖ line 42 · exit 1",
+                  "ar": "✖ سطر 42 · exit 1"
+                },
+                "tone": "red",
+                "icon": "alert"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "run",
+            "from": "you",
+            "to": "script"
+          },
+          {
+            "id": "src",
+            "from": "lib",
+            "to": "script",
+            "label": "source",
+            "style": "dashed"
+          },
+          {
+            "id": "do",
+            "from": "script",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "run",
+              "do"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "2. Settings: three layers", "ar": "2. الإعدادات: تلات طبقات" },
-      "body": { "en": "Every setting has a default inside the script (: \"${VAR:=default}\"). An environment variable overrides the default, and a --config file overrides both. Run any script with --help to see its settings.", "ar": "كل إعداد ليه قيمة افتراضية جوه السكربت (: \"${VAR:=default}\"). متغير البيئة بيغلب الافتراضي، وملف --config بيغلب الاتنين. شغّل أي سكربت بـ --help عشان تشوف إعداداته." },
-      "code": "sudo DOMAIN=shop.example.com ./lemp-setup.sh          # env variable\nsudo ./lemp-setup.sh --config examples/lemp.env --yes   # file, no questions"
+      "title": {
+        "en": "2. Settings: three layers",
+        "ar": "2. الإعدادات: تلات طبقات"
+      },
+      "body": {
+        "en": "Every setting has a default inside the script (: \"${VAR:=default}\"). An environment variable overrides the default, and a --config file overrides both. Run any script with --help to see its settings.",
+        "ar": "كل إعداد ليه قيمة افتراضية جوه السكربت (: \"${VAR:=default}\"). متغير البيئة بيغلب الافتراضي، وملف --config بيغلب الاتنين. شغّل أي سكربت بـ --help عشان تشوف إعداداته."
+      },
+      "code": "sudo DOMAIN=shop.example.com ./lemp-setup.sh          # env variable\nsudo ./lemp-setup.sh --config examples/lemp.env --yes   # file, no questions",
+      "short": {
+        "en": "Settings",
+        "ar": "الإعدادات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "def",
+            "type": "block",
+            "at": [
+              -7,
+              7
+            ],
+            "color": "slab",
+            "glyph": "settings",
+            "label": "default",
+            "size": 3,
+            "height": 30
+          },
+          {
+            "id": "env",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "terminal",
+            "label": "ENV",
+            "size": 3,
+            "height": 30
+          },
+          {
+            "id": "cfg",
+            "type": "block",
+            "at": [
+              7,
+              -7
+            ],
+            "color": "green",
+            "glyph": "file",
+            "label": "--config",
+            "size": 3,
+            "height": 30,
+            "state": "focus"
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": {
+              "en": "setup.sh",
+              "ar": "setup.sh"
+            }
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "def",
+            "to": "script"
+          },
+          {
+            "id": "b",
+            "from": "env",
+            "to": "script"
+          },
+          {
+            "id": "c",
+            "from": "cfg",
+            "to": "script",
+            "label": {
+              "en": "wins",
+              "ar": "بيكسب"
+            }
+          },
+          {
+            "id": "do",
+            "from": "script",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "c",
+              "do"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "3. Validate before touching anything", "ar": "3. راجع قبل ما تلمس أي حاجة" },
-      "body": { "en": "require_root and require_ubuntu check the machine. require_slug checks names used in paths and Nginx files. require_safe_password limits passwords to characters that are safe in SQL, PHP, .env and systemd at the same time, so no escaping bugs are possible.", "ar": "require_root و require_ubuntu بيراجعوا الجهاز. و require_slug بيراجع الأسامي اللي بتتحط في المسارات وملفات Nginx. و require_safe_password بيقصر الباسوردات على حروف آمنة في SQL و PHP و .env و systemd في نفس الوقت، فمفيش مجال لأخطاء الـ escaping." }
+      "title": {
+        "en": "3. Validate before touching anything",
+        "ar": "3. راجع قبل ما تلمس أي حاجة"
+      },
+      "body": {
+        "en": "require_root and require_ubuntu check the machine. require_slug checks names used in paths and Nginx files. require_safe_password limits passwords to characters that are safe in SQL, PHP, .env and systemd at the same time, so no escaping bugs are possible.",
+        "ar": "require_root و require_ubuntu بيراجعوا الجهاز. و require_slug بيراجع الأسامي اللي بتتحط في المسارات وملفات Nginx. و require_safe_password بيقصر الباسوردات على حروف آمنة في SQL و PHP و .env و systemd في نفس الوقت، فمفيش مجال لأخطاء الـ escaping."
+      },
+      "short": {
+        "en": "Validate first",
+        "ar": "اتأكد الأول"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": "sudo"
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": {
+              "en": "setup.sh",
+              "ar": "setup.sh"
+            }
+          },
+          {
+            "id": "gate",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "shieldcheck",
+            "label": {
+              "en": "checks",
+              "ar": "فحوصات"
+            },
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "root ✔",
+                  "ar": "root ✔"
+                },
+                "tone": "green"
+              },
+              {
+                "text": {
+                  "en": "Ubuntu ✔",
+                  "ar": "Ubuntu ✔"
+                },
+                "tone": "green"
+              },
+              {
+                "text": {
+                  "en": "name ✔",
+                  "ar": "الاسم ✔"
+                },
+                "tone": "green"
+              }
+            ]
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              24,
+              24
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu",
+            "state": "dim"
+          }
+        ],
+        "links": [
+          {
+            "id": "run",
+            "from": "you",
+            "to": "script"
+          },
+          {
+            "id": "g",
+            "from": "script",
+            "to": "gate"
+          },
+          {
+            "id": "h",
+            "from": "gate",
+            "to": "vps",
+            "label": {
+              "en": "only then",
+              "ar": "بعدها بس"
+            },
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "run",
+              "g"
+            ],
+            "bounce": true
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "4. Idempotent steps", "ar": "4. خطوات تتعاد بأمان" },
-      "body": { "en": "Every step checks first: install only if missing, CREATE ... IF NOT EXISTS, ln -sf, git pull when already cloned, .env written only once. Running the script twice gives the same result as once.", "ar": "كل خطوة بتراجع الأول: تسطّب بس لو ناقص، و CREATE ... IF NOT EXISTS، و ln -sf، و git pull لو متعمل clone قبل كده، و .env بيتكتب مرة واحدة. تشغيل السكربت مرتين بيدي نفس نتيجة مرة واحدة." }
+      "title": {
+        "en": "4. Idempotent steps",
+        "ar": "4. خطوات تتعاد بأمان"
+      },
+      "body": {
+        "en": "Every step checks first: install only if missing, CREATE ... IF NOT EXISTS, ln -sf, git pull when already cloned, .env written only once. Running the script twice gives the same result as once.",
+        "ar": "كل خطوة بتراجع الأول: تسطّب بس لو ناقص، و CREATE ... IF NOT EXISTS، و ln -sf، و git pull لو متعمل clone قبل كده، و .env بيتكتب مرة واحدة. تشغيل السكربت مرتين بيدي نفس نتيجة مرة واحدة."
+      },
+      "short": {
+        "en": "Idempotent",
+        "ar": "تتعاد عادي"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": "sudo"
+          },
+          {
+            "id": "lib",
+            "type": "block",
+            "at": [
+              1,
+              15
+            ],
+            "color": "purple",
+            "glyph": "layers",
+            "label": "common.sh",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "refresh",
+            "label": {
+              "en": "setup.sh",
+              "ar": "setup.sh"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "run #2",
+                  "ar": "تشغيل تاني"
+                },
+                "tone": "blue",
+                "icon": "refresh"
+              }
+            ]
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu",
+            "tags": [
+              {
+                "text": {
+                  "en": "installed → skip",
+                  "ar": "متسطب ← تخطّي"
+                },
+                "tone": "gray"
+              },
+              {
+                "text": {
+                  "en": "IF NOT EXISTS",
+                  "ar": "IF NOT EXISTS"
+                },
+                "tone": "green"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "run",
+            "from": "you",
+            "to": "script"
+          },
+          {
+            "id": "src",
+            "from": "lib",
+            "to": "script",
+            "label": "source",
+            "style": "dashed"
+          },
+          {
+            "id": "do",
+            "from": "script",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "run",
+              "do"
+            ]
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "5. Passwords are generated and remembered", "ar": "5. الباسوردات بتتولد وبتتحفظ" },
-      "body": { "en": "Leave DB_PASS empty and a 24-character password is generated. It is saved in /root/.devops-quick-server/<project>.env (mode 600) and reused on the next run, so a re-run never breaks your app's existing password.", "ar": "سيب DB_PASS فاضي وهيتولد باسورد 24 حرف. بيتحفظ في /root/.devops-quick-server/<project>.env (صلاحية 600) وبيرجع يتستخدم في التشغيل اللي بعده، فإعادة التشغيل عمرها ما تكسر باسورد تطبيقك." }
+      "title": {
+        "en": "5. Passwords are generated and remembered",
+        "ar": "5. الباسوردات بتتولد وبتتحفظ"
+      },
+      "body": {
+        "en": "Leave DB_PASS empty and a 24-character password is generated. It is saved in /root/.devops-quick-server/<project>.env (mode 600) and reused on the next run, so a re-run never breaks your app's existing password.",
+        "ar": "سيب DB_PASS فاضي وهيتولد باسورد 24 حرف. بيتحفظ في /root/.devops-quick-server/<project>.env (صلاحية 600) وبيرجع يتستخدم في التشغيل اللي بعده، فإعادة التشغيل عمرها ما تكسر باسورد تطبيقك."
+      },
+      "short": {
+        "en": "Passwords",
+        "ar": "الباسوردات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": {
+              "en": "setup.sh",
+              "ar": "setup.sh"
+            }
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              12.5,
+              19.5
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          },
+          {
+            "id": "vault",
+            "type": "block",
+            "at": [
+              20.9,
+              11.100000000000001
+            ],
+            "color": "yellow",
+            "glyph": "lock",
+            "label": {
+              "en": "saved",
+              "ar": "متخزن"
+            },
+            "size": 3.4,
+            "height": 36,
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "/root/.devops-quick-server",
+                  "ar": "/root/.devops-quick-server"
+                },
+                "tone": "amber",
+                "icon": "key"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "script",
+            "to": "db",
+            "label": {
+              "en": "24 chars",
+              "ar": "24 حرف"
+            }
+          },
+          {
+            "id": "b",
+            "from": "script",
+            "to": "vault",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "write",
+            "bounce": false
+          },
+          {
+            "path": [
+              "b"
+            ],
+            "kind": "write",
+            "bounce": false,
+            "rate": 0.4
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "6. Who owns the files", "ar": "6. مين صاحب الملفات" },
-      "body": { "en": "Run with sudo from your normal user. APP_USER becomes that user (from SUDO_USER), so project files and PM2 belong to you, not root. The group is www-data so PHP can read them.", "ar": "شغّل بـ sudo من اليوزر العادي بتاعك. APP_USER بيبقى اليوزر ده (من SUDO_USER)، فملفات المشروع و PM2 بتبقى بتاعتك مش بتاعة root. والجروب www-data عشان PHP يقدر يقراها." }
+      "title": {
+        "en": "6. Who owns the files",
+        "ar": "6. مين صاحب الملفات"
+      },
+      "body": {
+        "en": "Run with sudo from your normal user. APP_USER becomes that user (from SUDO_USER), so project files and PM2 belong to you, not root. The group is www-data so PHP can read them.",
+        "ar": "شغّل بـ sudo من اليوزر العادي بتاعك. APP_USER بيبقى اليوزر ده (من SUDO_USER)، فملفات المشروع و PM2 بتبقى بتاعتك مش بتاعة root. والجروب www-data عشان PHP يقدر يقراها."
+      },
+      "short": {
+        "en": "File owners",
+        "ar": "مين صاحب الملفات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you (sudo)",
+              "ar": "إنت (sudo)"
+            }
+          },
+          {
+            "id": "files",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "blue",
+            "glyph": "file",
+            "label": "/var/\nwww/app",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "owner: you",
+                  "ar": "المالك: إنت"
+                },
+                "tone": "blue",
+                "icon": "user"
+              },
+              {
+                "text": {
+                  "en": "group: www-data",
+                  "ar": "الجروب: www-data"
+                },
+                "tone": "violet",
+                "icon": "users"
+              }
+            ]
+          },
+          {
+            "id": "pm2",
+            "type": "block",
+            "at": [
+              20.400000000000002,
+              14.8
+            ],
+            "color": "green",
+            "glyph": "refresh",
+            "label": "PM2",
+            "size": 3.2,
+            "height": 32
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "files",
+            "label": "SUDO_USER"
+          },
+          {
+            "id": "b",
+            "from": "files",
+            "to": "pm2"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "7. MySQL root has no password on purpose", "ar": "7. root بتاع MySQL من غير باسورد بقصد" },
-      "body": { "en": "Ubuntu logs MySQL root in through the Unix socket: only the system root user can use it. The old scripts set root's password to \"root\" and printed it. Apps get their own user with access to one database.", "ar": "Ubuntu بيدخّل root بتاع MySQL عن طريق الـ Unix socket: يعني يوزر root بتاع النظام بس هو اللي يقدر. السكربتات القديمة كانت بتخلي باسورد root \"root\" وتطبعه. كل تطبيق بياخد يوزر لوحده على داتابيز واحدة." }
+      "title": {
+        "en": "7. MySQL root has no password on purpose",
+        "ar": "7. root بتاع MySQL من غير باسورد بقصد"
+      },
+      "body": {
+        "en": "Ubuntu logs MySQL root in through the Unix socket: only the system root user can use it. The old scripts set root's password to \"root\" and printed it. Apps get their own user with access to one database.",
+        "ar": "Ubuntu بيدخّل root بتاع MySQL عن طريق الـ Unix socket: يعني يوزر root بتاع النظام بس هو اللي يقدر. السكربتات القديمة كانت بتخلي باسورد root \"root\" وتطبعه. كل تطبيق بياخد يوزر لوحده على داتابيز واحدة."
+      },
+      "short": {
+        "en": "MySQL root",
+        "ar": "root بتاع MySQL"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "root",
+            "type": "block",
+            "at": [
+              -4.2,
+              4.2
+            ],
+            "color": "slab",
+            "glyph": "terminal",
+            "label": "root",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              5.6000000000000005,
+              -5.6000000000000005
+            ],
+            "color": "blue",
+            "glyph": "user",
+            "label": "app_user",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              11.2,
+              11.2
+            ],
+            "label": "MySQL",
+            "color": "purple",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "no root password",
+                  "ar": "root من غير باسورد"
+                },
+                "tone": "green",
+                "icon": "lock"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "root",
+            "to": "db",
+            "label": "unix socket"
+          },
+          {
+            "id": "b",
+            "from": "app",
+            "to": "db",
+            "label": "password",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "If MySQL root already has a password from an old setup, export MYSQL_ROOT_PASS=... before running.", "ar": "لو root بتاع MySQL عليه باسورد من تجهيز قديم، اعمل export MYSQL_ROOT_PASS=... قبل التشغيل." },
-    { "en": "Without a terminal (CI, piped), the Continue? question is skipped automatically. Use --yes to skip it on purpose.", "ar": "من غير terminal (CI أو pipe)، سؤال Continue? بيتخطى لوحده. استخدم --yes عشان تتخطاه بقصد." },
-    { "en": "Use pipelines with grep >/dev/null, not grep -q: with pipefail, grep -q can end the pipe early and give a false \"no\".", "ar": "في الـ pipes استخدم grep >/dev/null مش grep -q: مع pipefail، الـ grep -q ممكن يقفل الـ pipe بدري ويدي \"لأ\" غلط." }
+    {
+      "en": "If MySQL root already has a password from an old setup, export MYSQL_ROOT_PASS=... before running.",
+      "ar": "لو root بتاع MySQL عليه باسورد من تجهيز قديم، اعمل export MYSQL_ROOT_PASS=... قبل التشغيل."
+    },
+    {
+      "en": "Without a terminal (CI, piped), the Continue? question is skipped automatically. Use --yes to skip it on purpose.",
+      "ar": "من غير terminal (CI أو pipe)، سؤال Continue? بيتخطى لوحده. استخدم --yes عشان تتخطاه بقصد."
+    },
+    {
+      "en": "Use pipelines with grep >/dev/null, not grep -q: with pipefail, grep -q can end the pipe early and give a false \"no\".",
+      "ar": "في الـ pipes استخدم grep >/dev/null مش grep -q: مع pipefail، الـ grep -q ممكن يقفل الـ pipe بدري ويدي \"لأ\" غلط."
+    }
   ],
-  "related": ["server-bootstrap", "lemp-setup", "node-setup", "quality-checks"]
+  "related": [
+    "server-bootstrap",
+    "lemp-setup",
+    "node-setup",
+    "quality-checks"
+  ]
 }

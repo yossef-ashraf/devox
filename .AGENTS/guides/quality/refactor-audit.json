@@ -1,38 +1,537 @@
 {
   "kind": "reference",
-  "title": { "en": "The December 2026 audit: what was broken", "ar": "مراجعة ديسمبر 2026: إيه اللي كان بايظ" },
+  "title": {
+    "en": "The December 2026 audit: what was broken",
+    "ar": "مراجعة ديسمبر 2026: إيه اللي كان بايظ"
+  },
   "summary": {
     "en": "Every real bug found in the old repository and how it was fixed. This is the long answer to \"why was everything rewritten?\".",
     "ar": "كل مشكلة حقيقية اتلقت في الـ repo القديم واتصلحت إزاي. ده الرد الطويل على سؤال \"ليه كل حاجة اتكتبت من جديد؟\"."
   },
   "files": [
-    { "path": "scripts/README.md", "role": { "en": "Old → new script table", "ar": "جدول السكربت القديم ← الجديد" } }
+    {
+      "path": "scripts/README.md",
+      "role": {
+        "en": "Old → new script table",
+        "ar": "جدول السكربت القديم ← الجديد"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Scripts that could never succeed", "ar": "سكربتات عمرها ما كانت هتنجح" },
-      "body": { "en": "create_default_node_app and create_self_signed_ssl were called before they were defined, so bash answered \"command not found\" every time. server-full-init.sh changed the MySQL root password to DB_PASS and then logged in with root/root, so the database and the user were never created.", "ar": "create_default_node_app و create_self_signed_ssl كانوا بيتنادوا قبل ما يتعرّفوا، فـ bash كان بيرد \"command not found\" كل مرة. و server-full-init.sh كان بيغيّر باسورد root بتاع MySQL لـ DB_PASS وبعدها يدخل بـ root/root، فالداتابيز واليوزر عمرهم ما اتعملوا." }
+      "title": {
+        "en": "Scripts that could never succeed",
+        "ar": "سكربتات عمرها ما كانت هتنجح"
+      },
+      "body": {
+        "en": "create_default_node_app and create_self_signed_ssl were called before they were defined, so bash answered \"command not found\" every time. server-full-init.sh changed the MySQL root password to DB_PASS and then logged in with root/root, so the database and the user were never created.",
+        "ar": "create_default_node_app و create_self_signed_ssl كانوا بيتنادوا قبل ما يتعرّفوا، فـ bash كان بيرد \"command not found\" كل مرة. و server-full-init.sh كان بيغيّر باسورد root بتاع MySQL لـ DB_PASS وبعدها يدخل بـ root/root، فالداتابيز واليوزر عمرهم ما اتعملوا."
+      },
+      "short": {
+        "en": "Never ran",
+        "ar": "عمرها ما اشتغلت"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "node\n-init.sh",
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "command not found",
+                  "ar": "command not found"
+                },
+                "tone": "red",
+                "icon": "alert"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "label": "MySQL",
+            "color": "purple",
+            "tags": [
+              {
+                "text": {
+                  "en": "root/root ✖",
+                  "ar": "root/root ✖"
+                },
+                "tone": "red"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "script",
+            "to": "db",
+            "style": "muted"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Security holes", "ar": "ثغرات أمنية" },
-      "body": { "en": "MySQL root password hard-coded to \"root\" and printed on screen. n8n ran as root with no encryption key and listened on 0.0.0.0. Every pull request deployed to production. Docker example PHP built SQL from $_POST. Databases and admin tools were published to the internet.", "ar": "باسورد root بتاع MySQL كان متثبت \"root\" وبيتطبع على الشاشة. و n8n كان شغال بـ root من غير مفتاح تشفير وبيسمع على 0.0.0.0. وكل pull request كان بينزل على الإنتاج. ومثال PHP في Docker كان بيبني الـ SQL من $_POST. والداتابيز وأدوات الإدارة كانت مفتوحة على الإنترنت." }
+      "title": {
+        "en": "Security holes",
+        "ar": "ثغرات أمنية"
+      },
+      "body": {
+        "en": "MySQL root password hard-coded to \"root\" and printed on screen. n8n ran as root with no encryption key and listened on 0.0.0.0. Every pull request deployed to production. Docker example PHP built SQL from $_POST. Databases and admin tools were published to the internet.",
+        "ar": "باسورد root بتاع MySQL كان متثبت \"root\" وبيتطبع على الشاشة. و n8n كان شغال بـ root من غير مفتاح تشفير وبيسمع على 0.0.0.0. وكل pull request كان بينزل على الإنتاج. ومثال PHP في Docker كان بيبني الـ SQL من $_POST. والداتابيز وأدوات الإدارة كانت مفتوحة على الإنترنت."
+      },
+      "short": {
+        "en": "Security holes",
+        "ar": "ثغرات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "pr",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "purple",
+            "glyph": "git",
+            "label": "pull\nrequest",
+            "size": 3.4,
+            "height": 34
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "production",
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "deployed every PR",
+                  "ar": "كان بينشر كل PR"
+                },
+                "tone": "red",
+                "icon": "alert"
+              }
+            ]
+          },
+          {
+            "id": "n8n",
+            "type": "block",
+            "at": [
+              18.1,
+              2.6999999999999993
+            ],
+            "color": "orange",
+            "glyph": "workflow",
+            "label": "n8n",
+            "size": 3.4,
+            "height": 34,
+            "tags": [
+              {
+                "text": {
+                  "en": "ran as root",
+                  "ar": "كان شغال بـ root"
+                },
+                "tone": "red"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "pr",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Silent failures", "ar": "فشل من غير صوت" },
-      "body": { "en": "check_success read $? after other commands had already replaced it, and printed ✅ while the script kept going. ln -s failed on every re-run, cp $TMP/.* copied the parent folder (..), and four scripts had CRLF line endings, which break bash on Linux.", "ar": "check_success كان بيقرا $? بعد ما أوامر تانية غيّرته، ويطبع ✅ والسكربت مكمّل. و ln -s كان بيفشل في كل إعادة تشغيل، و cp $TMP/.* كان بينسخ الفولدر الأب (..)، وأربع سكربتات كانت بنهايات سطور CRLF، ودي بتبوّظ bash على Linux." }
+      "title": {
+        "en": "Silent failures",
+        "ar": "فشل من غير صوت"
+      },
+      "body": {
+        "en": "check_success read $? after other commands had already replaced it, and printed ✅ while the script kept going. ln -s failed on every re-run, cp $TMP/.* copied the parent folder (..), and four scripts had CRLF line endings, which break bash on Linux.",
+        "ar": "check_success كان بيقرا $? بعد ما أوامر تانية غيّرته، ويطبع ✅ والسكربت مكمّل. و ln -s كان بيفشل في كل إعادة تشغيل، و cp $TMP/.* كان بينسخ الفولدر الأب (..)، وأربع سكربتات كانت بنهايات سطور CRLF، ودي بتبوّظ bash على Linux."
+      },
+      "short": {
+        "en": "Silent failures",
+        "ar": "فشل من غير صوت"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "setup.sh",
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "✅ printed…",
+                  "ar": "طبع ✅…"
+                },
+                "tone": "amber"
+              },
+              {
+                "text": {
+                  "en": "…but it failed",
+                  "ar": "…وهو فاشل"
+                },
+                "tone": "red",
+                "icon": "alert"
+              }
+            ]
+          },
+          {
+            "id": "crlf",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "slab",
+            "glyph": "file",
+            "label": "CRLF",
+            "size": 3.2,
+            "height": 30,
+            "tags": [
+              {
+                "text": {
+                  "en": "breaks bash",
+                  "ar": "بيبوّظ bash"
+                },
+                "tone": "red"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "crlf",
+            "to": "script",
+            "style": "dashed"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Things that no longer exist", "ar": "حاجات مبقتش موجودة" },
-      "body": { "en": "n8n with MongoDB or MySQL, the mongo shell (now mongosh), MongoDB repo hard-coded to jammy, node:14 / php:7.2 / mysql:5.7 images, query_cache in MySQL 8, Node 18 and PHP 8.1.", "ar": "n8n مع MongoDB أو MySQL، و mongo shell (بقى mongosh)، ومستودع MongoDB متثبت على jammy، وصور node:14 و php:7.2 و mysql:5.7، و query_cache في MySQL 8، و Node 18 و PHP 8.1." }
+      "title": {
+        "en": "Things that no longer exist",
+        "ar": "حاجات مبقتش موجودة"
+      },
+      "body": {
+        "en": "n8n with MongoDB or MySQL, the mongo shell (now mongosh), MongoDB repo hard-coded to jammy, node:14 / php:7.2 / mysql:5.7 images, query_cache in MySQL 8, Node 18 and PHP 8.1.",
+        "ar": "n8n مع MongoDB أو MySQL، و mongo shell (بقى mongosh)، ومستودع MongoDB متثبت على jammy، وصور node:14 و php:7.2 و mysql:5.7، و query_cache في MySQL 8، و Node 18 و PHP 8.1."
+      },
+      "short": {
+        "en": "Outdated",
+        "ar": "قديم"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "n14",
+            "type": "block",
+            "at": [
+              -4.2,
+              4.2
+            ],
+            "color": "slab",
+            "glyph": "box",
+            "label": "node:14",
+            "size": 3,
+            "height": 28,
+            "state": "dim"
+          },
+          {
+            "id": "p72",
+            "type": "block",
+            "at": [
+              4.8999999999999995,
+              -4.8999999999999995
+            ],
+            "color": "slab",
+            "glyph": "box",
+            "label": "php:7.2",
+            "size": 3,
+            "height": 28,
+            "state": "dim"
+          },
+          {
+            "id": "n22",
+            "type": "block",
+            "at": [
+              6.2,
+              14.600000000000001
+            ],
+            "color": "green",
+            "glyph": "box",
+            "label": "node:22",
+            "size": 3.4,
+            "height": 34
+          },
+          {
+            "id": "p83",
+            "type": "block",
+            "at": [
+              15.3,
+              5.500000000000001
+            ],
+            "color": "purple",
+            "glyph": "box",
+            "label": "php:8.3",
+            "size": 3.4,
+            "height": 34
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "n14",
+            "to": "n22"
+          },
+          {
+            "id": "b",
+            "from": "p72",
+            "to": "p83"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Broken references", "ar": "مراجع بايظة" },
-      "body": { "en": "The README described docs/, devops/ and database/ folders that didn't exist. INDEX.md linked a guide that was missing. The Node workflow called deploy-staging.sh, which didn't exist. The Laravel compose pointed to ./docker/Dockerfile, which didn't exist.", "ar": "الـ README كان بيوصف فولدرات docs/ و devops/ و database/ ومكانتش موجودة. و INDEX.md كان بيشاور على دليل ناقص. و workflow بتاع Node كان بينادي deploy-staging.sh ومكانش موجود. و compose بتاع Laravel كان بيشاور على ./docker/Dockerfile ومكانش موجود." }
+      "title": {
+        "en": "Broken references",
+        "ar": "مراجع بايظة"
+      },
+      "body": {
+        "en": "The README described docs/, devops/ and database/ folders that didn't exist. INDEX.md linked a guide that was missing. The Node workflow called deploy-staging.sh, which didn't exist. The Laravel compose pointed to ./docker/Dockerfile, which didn't exist.",
+        "ar": "الـ README كان بيوصف فولدرات docs/ و devops/ و database/ ومكانتش موجودة. و INDEX.md كان بيشاور على دليل ناقص. و workflow بتاع Node كان بينادي deploy-staging.sh ومكانش موجود. و compose بتاع Laravel كان بيشاور على ./docker/Dockerfile ومكانش موجود."
+      },
+      "short": {
+        "en": "Broken links",
+        "ar": "روابط بايظة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "readme",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "file",
+            "label": "README"
+          },
+          {
+            "id": "m1",
+            "type": "block",
+            "at": [
+              5.3999999999999995,
+              13.8
+            ],
+            "color": "slab",
+            "glyph": "file",
+            "label": "devops/",
+            "size": 3,
+            "height": 26,
+            "state": "dim",
+            "tags": [
+              {
+                "text": {
+                  "en": "missing",
+                  "ar": "مش موجود"
+                },
+                "tone": "red"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "type": "block",
+            "at": [
+              14.5,
+              4.7
+            ],
+            "color": "slab",
+            "glyph": "file",
+            "label": "database/",
+            "size": 3.1,
+            "height": 36,
+            "state": "dim",
+            "tags": [
+              {
+                "text": {
+                  "en": "missing",
+                  "ar": "مش موجود"
+                },
+                "tone": "red"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "readme",
+            "to": "m1",
+            "style": "muted"
+          },
+          {
+            "id": "b",
+            "from": "readme",
+            "to": "m2",
+            "style": "muted"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Private information", "ar": "معلومات خاصة" },
-      "body": { "en": "Client project names, client domains, a client server path and a real server IP were inside docs and old Docker files. They were replaced in the files and removed from the whole git history, because the repository is public.", "ar": "أسامي مشاريع عملاء، ودومينات عملاء، ومسار سيرفر عميل، و IP سيرفر حقيقي كانوا جوه الأدلة وملفات Docker القديمة. اتغيّروا في الملفات واتشالوا من كل تاريخ git، لأن الـ repo عام." }
+      "title": {
+        "en": "Private information",
+        "ar": "معلومات خاصة"
+      },
+      "body": {
+        "en": "Client project names, client domains, a client server path and a real server IP were inside docs and old Docker files. They were replaced in the files and removed from the whole git history, because the repository is public.",
+        "ar": "أسامي مشاريع عملاء، ودومينات عملاء، ومسار سيرفر عميل، و IP سيرفر حقيقي كانوا جوه الأدلة وملفات Docker القديمة. اتغيّروا في الملفات واتشالوا من كل تاريخ git، لأن الـ repo عام."
+      },
+      "short": {
+        "en": "Private data",
+        "ar": "بيانات خاصة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "hist",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": {
+              "en": "git history",
+              "ar": "تاريخ git"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "client names",
+                  "ar": "أسامي عملاء"
+                },
+                "tone": "red"
+              }
+            ]
+          },
+          {
+            "id": "scrub",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "orange",
+            "glyph": "shield",
+            "label": "filter\n-branch",
+            "state": "focus"
+          },
+          {
+            "id": "clean",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "green",
+            "glyph": "check",
+            "label": {
+              "en": "clean",
+              "ar": "نضيف"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "example.com",
+                  "ar": "example.com"
+                },
+                "tone": "green"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "hist",
+            "to": "scrub"
+          },
+          {
+            "id": "b",
+            "from": "scrub",
+            "to": "clean",
+            "label": "force push"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     }
   ],
-  "related": ["quality-checks", "how-scripts-work", "docker-stacks", "how-pipelines-work"]
+  "related": [
+    "quality-checks",
+    "how-scripts-work",
+    "docker-stacks",
+    "how-pipelines-work"
+  ]
 }

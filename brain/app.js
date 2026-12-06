@@ -21,7 +21,9 @@
       kind: { concept: 'Concept', howto: 'How-to', reference: 'Reference' },
       laptop: 'Your laptop', github: 'GitHub', server: 'Your server', choose: 'pick one or more',
       legendDocker: 'Docker stacks', legendPipe: 'Pipelines', legendScripts: 'Setup scripts', legendQuality: 'Quality', legendStart: 'Your code',
-      langBtn: 'ع', skip: 'Skip to content', menu: 'Menu'
+      langBtn: 'ع', skip: 'Skip to content', menu: 'Menu',
+      stepsN: 'steps', replay: 'Replay', pause: 'Pause', play: 'Play', back: 'Back', done: 'Guide finished', allSteps: 'Read all steps on one page', kStep: 'step',
+      lgReq: 'request', lgRes: 'answer', lgWrite: 'write'
     },
     ar: {
       search: 'دوّر في الأدلة والملفات…', map: 'الخريطة', timeline: 'التسلسل', home: 'الرئيسية',
@@ -35,7 +37,9 @@
       kind: { concept: 'فكرة', howto: 'إزاي تعمل', reference: 'مرجع' },
       laptop: 'جهازك', github: 'GitHub', server: 'السيرفر بتاعك', choose: 'اختار واحد أو أكتر',
       legendDocker: 'Docker', legendPipe: 'الـ Pipelines', legendScripts: 'سكربتات التجهيز', legendQuality: 'الجودة', legendStart: 'الكود بتاعك',
-      langBtn: 'EN', skip: 'اتنقل للمحتوى', menu: 'القايمة'
+      langBtn: 'EN', skip: 'اتنقل للمحتوى', menu: 'القايمة',
+      stepsN: 'خطوات', replay: 'إعادة', pause: 'إيقاف', play: 'تشغيل', back: 'رجوع', done: 'خلصت الدليل', allSteps: 'اقرا كل الخطوات في صفحة واحدة', kStep: 'خطوة',
+      lgReq: 'طلب', lgRes: 'رد', lgWrite: 'كتابة'
     }
   };
 
@@ -396,17 +400,63 @@
     markActive('');
   }
 
-  function viewGuide(id) {
+  var player = null;
+
+  function sceneList(g) {
+    var last = null;
+    return (g.steps || []).map(function (s) { if (s.scene) last = s.scene; return last; });
+  }
+
+  function hudHtml(items) {
+    return (items || []).map(function (h) {
+      var icon = h.icon && window.DEVOX_GLYPHS && window.DEVOX_GLYPHS[h.icon]
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + window.DEVOX_GLYPHS[h.icon] + '</svg>' : '';
+      return '<div class="hud-chip"><span class="hud-label">' + icon + esc(L(h.label)) + '</span><span class="hud-value">' + esc(L(h.value)) + '</span></div>';
+    }).join('');
+  }
+
+  function iconSvg(name) {
+    var gl = window.DEVOX_GLYPHS && window.DEVOX_GLYPHS[name];
+    return gl ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + gl + '</svg>' : '';
+  }
+
+  function stepHtml(s) {
+    return '<h3>' + esc(L(s.title)) + '</h3>' + (s.body ? '<p>' + esc(L(s.body)) + '</p>' : '') + (s.code ? codeBlock(s.code, 'bash') : '');
+  }
+
+  function viewGuide(id, stepArg) {
     var g = state.guides[id];
     var m = state.guideModule[id];
+    player = null;
     if (!m) return viewMissing();
     if (!g) { main.innerHTML = '<p class="error">' + t('loadErr') + '</p>'; return; }
     var idx = state.guideOrder.indexOf(id);
     var prev = state.guideOrder[idx - 1], next = state.guideOrder[idx + 1];
+    var steps = g.steps || [];
+    var scenes = sceneList(g);
+    var hasStage = !!window.DevoxStage && scenes.some(Boolean);
     var html = '<div class="tone-' + m.tone + '">' +
       '<div class="crumbs"><span class="chip tone">' + m.num + ' · ' + esc(L(m.title)) + '</span>' +
-      (g.kind ? '<span class="chip">' + esc(t('kind')[g.kind] || g.kind) + '</span>' : '') + '</div>' +
+      (g.kind ? '<span class="chip">' + esc(t('kind')[g.kind] || g.kind) + '</span>' : '') +
+      (steps.length ? '<span class="chip">' + steps.length + ' ' + t('stepsN') + '</span>' : '') + '</div>' +
       '<h1>' + esc(L(g.title)) + '</h1><p class="lead">' + esc(L(g.summary)) + '</p>';
+
+    if (hasStage) {
+      html += '<div class="stage-wrap"><div class="stage">' +
+        '<div class="stage-hud" id="stageHud"></div>' +
+        '<div class="stage-canvas" id="stageCanvas"></div>' +
+        '<div class="stage-legend"><span><i class="lg-dot lg-req"></i>' + t('lgReq') + '</span><span><i class="lg-dot lg-res"></i>' + t('lgRes') + '</span>' +
+        '<span><i class="lg-dot lg-write"></i>' + t('lgWrite') + '</span></div>' +
+        '<div class="stage-tools"><button class="tool" type="button" data-act="replay" title="R">' + iconSvg('replay') + '<span class="tool-label">' + t('replay') + '</span></button>' +
+        '<button class="tool" type="button" data-act="pause" title="Space" aria-pressed="false">' + iconSvg('pause') + '<span class="tool-label">' + t('pause') + '</span></button></div>' +
+        '</div></div>' +
+        '<div class="player"><div class="player-meta"><span class="player-count" id="stepCount"></span><div class="step-pills" role="tablist">' +
+        steps.map(function (s, i) { return '<button class="step-pill" type="button" data-step="' + i + '" title="' + esc(L(s.title)) + '">' + (i + 1) + '</button>'; }).join('') +
+        '</div></div><div class="card step-card"><div id="stepBody" aria-live="polite"></div><div class="player-nav">' +
+        '<button class="btn" type="button" data-act="back">' + (state.lang === 'ar' ? '→ ' : '← ') + t('back') + '</button>' +
+        '<button class="btn primary" type="button" data-act="next" id="nextBtn"></button></div></div>' +
+        '<div class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> ' + t('kStep') + ' · <kbd>R</kbd> ' + t('replay') + ' · <kbd>Space</kbd> ' + t('pause') + '</div></div>';
+    }
 
     if (g.files && g.files.length) {
       html += '<h2>' + t('files') + '</h2><div class="card"><table class="files"><tbody>' +
@@ -415,12 +465,11 @@
             '<td>' + esc(L(f.role)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
-    if (g.steps && g.steps.length) {
-      html += '<h2>' + t('steps') + '</h2><ol class="steps">' + g.steps.map(function (s) {
-        return '<li class="step"><h3>' + esc(L(s.title)) + '</h3>' +
-          (s.body ? '<p>' + esc(L(s.body)) + '</p>' : '') +
-          (s.code ? codeBlock(s.code, 'bash') : '') + '</li>';
-      }).join('') + '</ol>';
+    if (steps.length) {
+      var list = '<ol class="steps">' + steps.map(function (s) { return '<li class="step">' + stepHtml(s) + '</li>'; }).join('') + '</ol>';
+      html += hasStage
+        ? '<details class="all-steps"><summary>' + t('allSteps') + '</summary>' + list + '</details>'
+        : '<h2>' + t('steps') + '</h2>' + list;
     }
     if (g.pitfalls && g.pitfalls.length) {
       html += '<h2>' + t('pitfalls') + '</h2><div class="pitfalls"><ul>' +
@@ -440,6 +489,56 @@
     main.innerHTML = html;
     document.title = L(g.title) + ' · devox Brain';
     markActive('guide/' + id);
+
+    if (hasStage) {
+      player = { id: id, g: g, scenes: scenes, i: -1, next: next, stage: DevoxStage.create(document.getElementById('stageCanvas')) };
+      var start = Math.min(steps.length - 1, Math.max(0, (parseInt(stepArg, 10) || 1) - 1));
+      goStep(start, 0);
+    }
+  }
+
+  function goStep(i, dir) {
+    if (!player) return;
+    var g = player.g, steps = g.steps, n = steps.length;
+    if (i < 0 || i >= n) return;
+    player.i = i;
+    var s = steps[i];
+    document.getElementById('stepCount').textContent = state.lang === 'ar' ? 'خطوة ' + (i + 1) + ' من ' + n : 'Step ' + (i + 1) + ' / ' + n;
+    main.querySelectorAll('.step-pill').forEach(function (b, k) {
+      if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    var body = document.getElementById('stepBody');
+    body.className = dir ? 'step-anim' : '';
+    body.style.setProperty('--slide', (dir * (state.lang === 'ar' ? -28 : 28)) + 'px');
+    void body.offsetWidth;
+    body.innerHTML = stepHtml(s);
+    main.querySelector('[data-act="back"]').disabled = i === 0;
+    var nb = document.getElementById('nextBtn');
+    var arrow = state.lang === 'ar' ? ' ←' : ' →';
+    if (i < n - 1) nb.innerHTML = '<span>' + t('next') + ': ' + esc(L(steps[i + 1].short || steps[i + 1].title)) + '</span>' + arrow;
+    else if (player.next) nb.innerHTML = '<span>' + t('next') + ': ' + esc(L(state.guides[player.next].title)) + '</span>' + arrow;
+    else nb.innerHTML = '<span>' + t('done') + '</span> ✓';
+    document.getElementById('stageHud').innerHTML = hudHtml(s.hud || g.hud || state.brain.hud);
+    player.stage.show(player.scenes[i], state.lang, L(s.title));
+    var hash = '#/guide/' + player.id + (i ? '/' + (i + 1) : '');
+    if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
+  }
+
+  function playerAction(act) {
+    if (!player) return false;
+    if (act === 'next') {
+      if (player.i < player.g.steps.length - 1) goStep(player.i + 1, 1);
+      else if (player.next) location.hash = '#/guide/' + player.next;
+    } else if (act === 'back') goStep(player.i - 1, -1);
+    else if (act === 'replay') player.stage.replay();
+    else if (act === 'pause') {
+      var p = !player.stage.isPaused();
+      player.stage.setPaused(p);
+      var b = main.querySelector('[data-act="pause"]');
+      b.setAttribute('aria-pressed', String(p));
+      b.innerHTML = iconSvg(p ? 'play' : 'pause') + '<span class="tool-label">' + t(p ? 'play' : 'pause') + '</span>';
+    } else return false;
+    return true;
   }
 
   function viewDoc(id, anchor) {
@@ -728,11 +827,20 @@
     if (!ev.target.closest('.search')) closeSearch();
   });
   document.addEventListener('keydown', function (ev) {
+    if (player && !/input|textarea|select/i.test(document.activeElement.tagName) && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      var fwd = state.lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', bwd = state.lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+      var act = ev.key === fwd ? 'next' : ev.key === bwd ? 'back' : (ev.key === 'r' || ev.key === 'R') ? 'replay' : ev.key === ' ' ? 'pause' : null;
+      if (act && !(act === 'pause' && /button|a/i.test(document.activeElement.tagName))) { ev.preventDefault(); playerAction(act); return; }
+    }
     if (ev.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { ev.preventDefault(); searchInput.focus(); }
   });
 
   /* ---------- copy buttons, anchors ---------- */
   main.addEventListener('click', function (ev) {
+    var actBtn = ev.target.closest('[data-act]');
+    if (actBtn && playerAction(actBtn.dataset.act)) return;
+    var pillBtn = ev.target.closest('[data-step]');
+    if (pillBtn && player) { var to = +pillBtn.dataset.step; goStep(to, to > player.i ? 1 : -1); return; }
     var btn = ev.target.closest('.copy');
     if (btn) {
       var code = btn.parentNode.querySelector('code').textContent;
@@ -806,12 +914,12 @@
     document.body.classList.remove('nav-open');
     $('#menuBtn').setAttribute('aria-expanded', 'false');
     if (r.name === 'home') viewHome();
-    else if (r.name === 'guide') viewGuide(r.id);
+    else if (r.name === 'guide') viewGuide(r.id, r.anchor);
     else if (r.name === 'doc') viewDoc(r.id, r.anchor);
     else if (r.name === 'map') viewMap();
     else if (r.name === 'timeline') viewTimeline();
     else viewMissing();
-    if (key !== lastRouteKey && !r.anchor) {
+    if (key !== lastRouteKey && (!r.anchor || r.name === 'guide')) {
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
     }

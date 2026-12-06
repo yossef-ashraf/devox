@@ -1,39 +1,440 @@
 {
   "kind": "concept",
-  "title": { "en": "How the deploy pipelines work", "ar": "الـ pipelines بتنشر إزاي" },
+  "title": {
+    "en": "How the deploy pipelines work",
+    "ar": "الـ pipelines بتنشر إزاي"
+  },
   "summary": {
     "en": "A push to main runs the tests on GitHub; if they pass, GitHub logs into your server over SSH and runs .scripts/deploy.sh inside your repo. Pull requests only run tests.",
     "ar": "الـ push على main بيشغّل الاختبارات على GitHub، ولو نجحت، GitHub بيدخل السيرفر بتاعك بـ SSH ويشغّل .scripts/deploy.sh جوه الـ repo بتاعك. والـ pull requests بتشغّل الاختبارات بس."
   },
   "files": [
-    { "path": "pipelines/basic/", "role": { "en": "No build: git reset to origin (WordPress, static, plain PHP)", "ar": "من غير build: git reset على origin (WordPress و static و PHP عادي)" } },
-    { "path": "pipelines/node/", "role": { "en": "npm ci, lint, test, build on GitHub, then pm2 reload on the server", "ar": "npm ci و lint و test و build على GitHub، وبعدها pm2 reload على السيرفر" } },
-    { "path": "pipelines/laravel/", "role": { "en": "Tests against MySQL + Redis, then the Laravel deploy", "ar": "اختبارات على MySQL و Redis، وبعدها نشر Laravel" } },
-    { "path": "pipelines/README.md", "role": { "en": "Setup steps, secrets and troubleshooting", "ar": "خطوات التجهيز والـ secrets وحل المشاكل" } }
+    {
+      "path": "pipelines/basic/",
+      "role": {
+        "en": "No build: git reset to origin (WordPress, static, plain PHP)",
+        "ar": "من غير build: git reset على origin (WordPress و static و PHP عادي)"
+      }
+    },
+    {
+      "path": "pipelines/node/",
+      "role": {
+        "en": "npm ci, lint, test, build on GitHub, then pm2 reload on the server",
+        "ar": "npm ci و lint و test و build على GitHub، وبعدها pm2 reload على السيرفر"
+      }
+    },
+    {
+      "path": "pipelines/laravel/",
+      "role": {
+        "en": "Tests against MySQL + Redis, then the Laravel deploy",
+        "ar": "اختبارات على MySQL و Redis، وبعدها نشر Laravel"
+      }
+    },
+    {
+      "path": "pipelines/README.md",
+      "role": {
+        "en": "Setup steps, secrets and troubleshooting",
+        "ar": "خطوات التجهيز والـ secrets وحل المشاكل"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "1. Copy a template", "ar": "1. انسخ قالب" },
-      "body": { "en": "Copy .github/ and .scripts/ from the template folder into your project root and chmod +x the deploy script.", "ar": "انسخ .github/ و .scripts/ من فولدر القالب لجذر مشروعك، واعمل chmod +x لسكربت النشر." },
-      "code": "cp -r devops-quick-server/pipelines/laravel/.github .\ncp -r devops-quick-server/pipelines/laravel/.scripts .\nchmod +x .scripts/deploy.sh"
+      "title": {
+        "en": "1. Copy a template",
+        "ar": "1. انسخ قالب"
+      },
+      "body": {
+        "en": "Copy .github/ and .scripts/ from the template folder into your project root and chmod +x the deploy script.",
+        "ar": "انسخ .github/ و .scripts/ من فولدر القالب لجذر مشروعك، واعمل chmod +x لسكربت النشر."
+      },
+      "code": "cp -r devops-quick-server/pipelines/laravel/.github .\ncp -r devops-quick-server/pipelines/laravel/.scripts .\nchmod +x .scripts/deploy.sh",
+      "short": {
+        "en": "Copy a template",
+        "ar": "انسخ قالب"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "tpl",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "rocket",
+            "label": "pipelines/\nnode"
+          },
+          {
+            "id": "repo",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "blue",
+            "glyph": "code",
+            "label": {
+              "en": "your repo",
+              "ar": "الـ repo\nبتاعك"
+            },
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": ".github/workflows",
+                  "ar": ".github/workflows"
+                },
+                "tone": "green"
+              },
+              {
+                "text": {
+                  "en": ".scripts/deploy.sh",
+                  "ar": ".scripts/deploy.sh"
+                },
+                "tone": "blue",
+                "icon": "terminal"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "tpl",
+            "to": "repo",
+            "label": "cp -r"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "write",
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "2. The server can pull", "ar": "2. السيرفر يقدر يعمل pull" },
-      "body": { "en": "Clone the project on the server once, with a deploy key if it's private, and create its .env there. .env is never in git.", "ar": "اعمل clone للمشروع على السيرفر مرة واحدة، بـ deploy key لو الـ repo خاص، واعمل الـ .env بتاعه هناك. والـ .env عمره ما بيبقى في git." }
+      "title": {
+        "en": "2. The server can pull",
+        "ar": "2. السيرفر يقدر يعمل pull"
+      },
+      "body": {
+        "en": "Clone the project on the server once, with a deploy key if it's private, and create its .env there. .env is never in git.",
+        "ar": "اعمل clone للمشروع على السيرفر مرة واحدة، بـ deploy key لو الـ repo خاص، واعمل الـ .env بتاعه هناك. والـ .env عمره ما بيبقى في git."
+      },
+      "short": {
+        "en": "Server can pull",
+        "ar": "السيرفر يعمل pull"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "gh",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": "GitHub"
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              23,
+              9
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": {
+              "en": "server",
+              "ar": "السيرفر"
+            },
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": ".env (never in git)",
+                  "ar": ".env (مش في git)"
+                },
+                "tone": "red",
+                "icon": "lock"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "vps",
+            "to": "gh",
+            "label": "deploy key"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "3. GitHub can log in", "ar": "3. GitHub يقدر يدخل" },
-      "body": { "en": "Make an SSH key pair for GitHub Actions. The public key goes into the server's authorized_keys, and the private key goes into the SSH_PRIVATE_KEY secret, next to SSH_HOST, SSH_USERNAME, SSH_PATH and SSH_PORT (optional).", "ar": "اعمل مفتاح SSH لـ GitHub Actions. المفتاح العام يتحط في authorized_keys على السيرفر، والخاص يتحط في secret اسمه SSH_PRIVATE_KEY، جنب SSH_HOST و SSH_USERNAME و SSH_PATH و SSH_PORT (اختياري)." },
-      "code": "ssh-keygen -t ed25519 -C github-actions -f ./gha_deploy -N \"\"\nssh-copy-id -i ./gha_deploy.pub user@server"
+      "title": {
+        "en": "3. GitHub can log in",
+        "ar": "3. GitHub يقدر يدخل"
+      },
+      "body": {
+        "en": "Make an SSH key pair for GitHub Actions. The public key goes into the server's authorized_keys, and the private key goes into the SSH_PRIVATE_KEY secret, next to SSH_HOST, SSH_USERNAME, SSH_PATH and SSH_PORT (optional).",
+        "ar": "اعمل مفتاح SSH لـ GitHub Actions. المفتاح العام يتحط في authorized_keys على السيرفر، والخاص يتحط في secret اسمه SSH_PRIVATE_KEY، جنب SSH_HOST و SSH_USERNAME و SSH_PATH و SSH_PORT (اختياري)."
+      },
+      "code": "ssh-keygen -t ed25519 -C github-actions -f ./gha_deploy -N \"\"\nssh-copy-id -i ./gha_deploy.pub user@server",
+      "short": {
+        "en": "GitHub can log in",
+        "ar": "GitHub يدخل"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "key",
+            "type": "block",
+            "at": [
+              15,
+              1
+            ],
+            "color": "yellow",
+            "glyph": "key",
+            "label": "SSH_PRIVATE\n_KEY",
+            "size": 3.6,
+            "tags": [
+              {
+                "text": {
+                  "en": "GitHub secret",
+                  "ar": "GitHub secret"
+                },
+                "tone": "amber",
+                "icon": "lock"
+              }
+            ]
+          },
+          {
+            "id": "act",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "flask",
+            "label": "Actions"
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              24,
+              24
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": {
+              "en": "server",
+              "ar": "السيرفر"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "authorized_keys",
+                  "ar": "authorized_keys"
+                },
+                "tone": "amber",
+                "icon": "key"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "k",
+            "from": "key",
+            "to": "act",
+            "style": "dashed"
+          },
+          {
+            "id": "s",
+            "from": "act",
+            "to": "vps",
+            "label": "SSH"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "s"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Safety built in", "ar": "أمان متبني جواه" },
-      "body": { "en": "Pull requests never deploy (the old templates deployed every PR to production). concurrency queues deploys so two never overlap. environment: production lets you require a manual approval. appleboy/ssh-action@v1 is pinned instead of @master.", "ar": "الـ pull requests عمرها ما بتنشر (القوالب القديمة كانت بتنشر كل PR على الإنتاج). و concurrency بيخلي النشر في طابور فمفيش اتنين يتداخلوا. و environment: production بيخليك تطلب موافقة يدوية. و appleboy/ssh-action@v1 متثبت بدل @master." }
+      "title": {
+        "en": "Safety built in",
+        "ar": "أمان متبني جواه"
+      },
+      "body": {
+        "en": "Pull requests never deploy (the old templates deployed every PR to production). concurrency queues deploys so two never overlap. environment: production lets you require a manual approval. appleboy/ssh-action@v1 is pinned instead of @master.",
+        "ar": "الـ pull requests عمرها ما بتنشر (القوالب القديمة كانت بتنشر كل PR على الإنتاج). و concurrency بيخلي النشر في طابور فمفيش اتنين يتداخلوا. و environment: production بيخليك تطلب موافقة يدوية. و appleboy/ssh-action@v1 متثبت بدل @master."
+      },
+      "short": {
+        "en": "Safety",
+        "ar": "الأمان"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "gh",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": "GitHub"
+          },
+          {
+            "id": "act",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "flask",
+            "label": "Actions",
+            "tags": [
+              {
+                "text": {
+                  "en": "one deploy at a time",
+                  "ar": "نشر واحد في المرة"
+                },
+                "tone": "green",
+                "icon": "clock"
+              }
+            ]
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              24,
+              24
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": {
+              "en": "server",
+              "ar": "السيرفر"
+            }
+          },
+          {
+            "id": "pr",
+            "type": "block",
+            "at": [
+              15,
+              1
+            ],
+            "color": "purple",
+            "glyph": "git",
+            "label": "pull\nrequest",
+            "size": 3.4,
+            "height": 34,
+            "tags": [
+              {
+                "text": {
+                  "en": "tests only",
+                  "ar": "اختبارات بس"
+                },
+                "tone": "violet",
+                "icon": "check"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "gh",
+            "label": "push main"
+          },
+          {
+            "id": "b",
+            "from": "gh",
+            "to": "act"
+          },
+          {
+            "id": "c",
+            "from": "act",
+            "to": "vps",
+            "label": "deploy"
+          },
+          {
+            "id": "p",
+            "from": "pr",
+            "to": "act",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "Your branch is master? Change branches: [main] and BRANCH=main in the workflow.", "ar": "الـ branch بتاعك اسمه master؟ غيّر branches: [main] و BRANCH=main في الـ workflow." },
-    { "en": "Node installed with nvm isn't on the PATH of non-interactive SSH. Add source ~/.nvm/nvm.sh before the deploy line.", "ar": "Node المتسطب بـ nvm مش موجود في الـ PATH بتاع SSH غير التفاعلي. ضيف source ~/.nvm/nvm.sh قبل سطر النشر." }
+    {
+      "en": "Your branch is master? Change branches: [main] and BRANCH=main in the workflow.",
+      "ar": "الـ branch بتاعك اسمه master؟ غيّر branches: [main] و BRANCH=main في الـ workflow."
+    },
+    {
+      "en": "Node installed with nvm isn't on the PATH of non-interactive SSH. Add source ~/.nvm/nvm.sh before the deploy line.",
+      "ar": "Node المتسطب بـ nvm مش موجود في الـ PATH بتاع SSH غير التفاعلي. ضيف source ~/.nvm/nvm.sh قبل سطر النشر."
+    }
   ],
-  "related": ["deploy-scripts", "lemp-setup", "node-setup"]
+  "related": [
+    "deploy-scripts",
+    "lemp-setup",
+    "node-setup"
+  ]
 }

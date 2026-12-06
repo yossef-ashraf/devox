@@ -9,10 +9,11 @@
   <link rel="stylesheet" href="style.css">
   <script>
     (function () {
-      var t = localStorage.getItem('devox-theme');
+      var q = new URLSearchParams(location.search);
+      var t = q.get('theme') || localStorage.getItem('devox-theme');
       if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
-      var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('devox-lang') || 'en';
+      var l = q.get('lang') || localStorage.getItem('devox-lang') || 'en';
       document.documentElement.lang = l;
       document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
     })();
@@ -49,6 +50,8 @@
     </main>
   </div>
 
+  <script src="glyphs.js"></script>
+  <script src="stage.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

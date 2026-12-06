@@ -1,31 +1,298 @@
 {
   "kind": "howto",
-  "title": { "en": "ssl-setup.sh — free HTTPS", "ar": "ssl-setup.sh — HTTPS مجاني" },
+  "title": {
+    "en": "ssl-setup.sh — free HTTPS",
+    "ar": "ssl-setup.sh — HTTPS مجاني"
+  },
   "summary": {
     "en": "Adds a Let's Encrypt certificate to a site that already works over HTTP, after checking DNS, and confirms that automatic renewal works.",
     "ar": "بيضيف شهادة Let's Encrypt لموقع شغال على HTTP، بعد ما يراجع الـ DNS، ويتأكد إن التجديد التلقائي شغال."
   },
   "files": [
-    { "path": "scripts/ssl-setup.sh", "role": { "en": "The script", "ar": "السكربت" } },
-    { "path": "docs/server/ssl.md", "role": { "en": "Let's Encrypt and paid certificates (CSR) by hand", "ar": "Let's Encrypt والشهادات المدفوعة (CSR) يدوي" } }
+    {
+      "path": "scripts/ssl-setup.sh",
+      "role": {
+        "en": "The script",
+        "ar": "السكربت"
+      }
+    },
+    {
+      "path": "docs/server/ssl.md",
+      "role": {
+        "en": "Let's Encrypt and paid certificates (CSR) by hand",
+        "ar": "Let's Encrypt والشهادات المدفوعة (CSR) يدوي"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Pre-flight checks", "ar": "مراجعة قبل البدء" },
-      "body": { "en": "Each domain must be a real public name and must resolve in DNS. It also warns if no enabled Nginx site has that server_name.", "ar": "كل دومين لازم يكون اسم عام حقيقي وله DNS شغال. وكمان بيحذّرك لو مفيش موقع Nginx مفعّل فيه الـ server_name ده." }
+      "title": {
+        "en": "Pre-flight checks",
+        "ar": "مراجعة قبل البدء"
+      },
+      "body": {
+        "en": "Each domain must be a real public name and must resolve in DNS. It also warns if no enabled Nginx site has that server_name.",
+        "ar": "كل دومين لازم يكون اسم عام حقيقي وله DNS شغال. وكمان بيحذّرك لو مفيش موقع Nginx مفعّل فيه الـ server_name ده."
+      },
+      "short": {
+        "en": "Pre-flight",
+        "ar": "فحص قبل البدء"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "dom",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "globe",
+            "label": "example.com"
+          },
+          {
+            "id": "dns",
+            "type": "block",
+            "at": [
+              8.8,
+              8.8
+            ],
+            "color": "green",
+            "glyph": "network",
+            "label": "DNS",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "resolves ✔",
+                  "ar": "شغال ✔"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              17.6,
+              17.6
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx",
+            "tags": [
+              {
+                "text": {
+                  "en": "server_name ✔",
+                  "ar": "server_name ✔"
+                },
+                "tone": "green"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "dom",
+            "to": "dns"
+          },
+          {
+            "id": "b",
+            "from": "dns",
+            "to": "nginx"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Certificate and redirect", "ar": "الشهادة والتحويل" },
-      "body": { "en": "certbot --nginx --redirect --keep-until-expiring: issues the certificate, edits the site, and adds HTTP → HTTPS. Running it again keeps the current certificate.", "ar": "certbot --nginx --redirect --keep-until-expiring: بيطلع الشهادة، ويعدّل الموقع، ويضيف تحويل HTTP ← HTTPS. ولو شغّلته تاني بيحافظ على الشهادة الحالية." },
-      "code": "sudo DOMAIN=\"example.com www.example.com\" SSL_EMAIL=me@example.com ./ssl-setup.sh"
+      "title": {
+        "en": "Certificate and redirect",
+        "ar": "الشهادة والتحويل"
+      },
+      "body": {
+        "en": "certbot --nginx --redirect --keep-until-expiring: issues the certificate, edits the site, and adds HTTP → HTTPS. Running it again keeps the current certificate.",
+        "ar": "certbot --nginx --redirect --keep-until-expiring: بيطلع الشهادة، ويعدّل الموقع، ويضيف تحويل HTTP ← HTTPS. ولو شغّلته تاني بيحافظ على الشهادة الحالية."
+      },
+      "code": "sudo DOMAIN=\"example.com www.example.com\" SSL_EMAIL=me@example.com ./ssl-setup.sh",
+      "short": {
+        "en": "Certificate",
+        "ar": "الشهادة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "cert",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "lock",
+            "label": "certbot",
+            "state": "focus"
+          },
+          {
+            "id": "le",
+            "type": "block",
+            "at": [
+              6.799999999999999,
+              12.4
+            ],
+            "color": "blue",
+            "glyph": "shieldcheck",
+            "label": "Let's\nEncrypt"
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              15.2,
+              3.999999999999999
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx",
+            "tags": [
+              {
+                "text": {
+                  "en": "HTTP → HTTPS",
+                  "ar": "HTTP ← HTTPS"
+                },
+                "tone": "green",
+                "icon": "lock"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "cert",
+            "to": "le",
+            "label": {
+              "en": "challenge",
+              "ar": "تحقق"
+            }
+          },
+          {
+            "id": "b",
+            "from": "cert",
+            "to": "nginx",
+            "label": "--redirect"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Renewal", "ar": "التجديد" },
-      "body": { "en": "Checks that certbot.timer exists and runs certbot renew --dry-run. No cron job is needed.", "ar": "بيتأكد إن certbot.timer موجود ويشغّل certbot renew --dry-run. مش محتاج cron." }
+      "title": {
+        "en": "Renewal",
+        "ar": "التجديد"
+      },
+      "body": {
+        "en": "Checks that certbot.timer exists and runs certbot renew --dry-run. No cron job is needed.",
+        "ar": "بيتأكد إن certbot.timer موجود ويشغّل certbot renew --dry-run. مش محتاج cron."
+      },
+      "short": {
+        "en": "Renewal",
+        "ar": "التجديد"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "timer",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "clock",
+            "label": "certbot\n.timer",
+            "size": 3.6,
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "twice a day",
+                  "ar": "مرتين في اليوم"
+                },
+                "tone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "cert",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "green",
+            "glyph": "lock",
+            "label": "certbot",
+            "tags": [
+              {
+                "text": {
+                  "en": "renew --dry-run ✔",
+                  "ar": "renew --dry-run ✔"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "timer",
+            "to": "cert",
+            "label": "renew"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "Port 80 must be open in UFW and in your cloud firewall, or validation fails.", "ar": "بورت 80 لازم يكون مفتوح في UFW وفي فايرول شركة السيرفر، وإلا التحقق هيفشل." }
+    {
+      "en": "Port 80 must be open in UFW and in your cloud firewall, or validation fails.",
+      "ar": "بورت 80 لازم يكون مفتوح في UFW وفي فايرول شركة السيرفر، وإلا التحقق هيفشل."
+    }
   ],
-  "related": ["lemp-setup", "node-setup", "docs-library"]
+  "related": [
+    "lemp-setup",
+    "node-setup",
+    "docs-library"
+  ]
 }

@@ -3,6 +3,11 @@
 Newest first. Add an entry for every large change.
 الأحدث الأول. ضيف محطة لكل تغيير كبير.
 
+## 2026-12-06 — Animated scenes in every guide / مشاهد متحركة في كل دليل
+tags: brain, stage, design
+- **EN:** Every guide now opens with an animated isometric scene (blocks, databases, a laptop, moving request packets). Each of the 73 steps has its own scene; Back/Next, the step buttons and the ← → keys move through them, R replays and Space pauses.
+- **AR:** كل دليل بقى بيبدأ بمشهد isometric متحرك (بلوكات وداتابيز ولابتوب وطلبات ماشية). كل خطوة من الـ 73 ليها مشهد، والتنقل بـ رجوع/الجاي وأزرار الخطوات والأسهم ← →، و R للإعادة و Space للإيقاف.
+
 ## 2026-12-05 — The Brain and GitHub Pages / الـ Brain و GitHub Pages
 tags: brain, docs, pages
 - **EN:** Added `.AGENTS/` (brain.json, 16 bilingual guides, tree code, dependencies, this timeline) and `brain/`, a static viewer with search, Arabic/English, dark mode and a system map. `pages.yml` publishes it to GitHub Pages on every push to master.

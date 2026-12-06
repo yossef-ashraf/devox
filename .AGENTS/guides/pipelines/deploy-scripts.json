@@ -1,36 +1,475 @@
 {
   "kind": "reference",
-  "title": { "en": "What each deploy.sh does", "ar": "كل deploy.sh بيعمل إيه" },
+  "title": {
+    "en": "What each deploy.sh does",
+    "ar": "كل deploy.sh بيعمل إيه"
+  },
   "summary": {
     "en": "The three server-side deploy scripts, step by step, with the variables that change their behaviour. All of them find the repo folder by themselves.",
     "ar": "سكربتات النشر التلاتة اللي على السيرفر، خطوة بخطوة، مع المتغيرات اللي بتغيّر تصرفها. وكلهم بيلاقوا فولدر الـ repo لوحدهم."
   },
   "files": [
-    { "path": "pipelines/basic/.scripts/deploy.sh", "role": { "en": "fetch + reset, optional POST_DEPLOY command", "ar": "fetch و reset، وأمر POST_DEPLOY اختياري" } },
-    { "path": "pipelines/node/.scripts/deploy.sh", "role": { "en": "Smart npm ci, build, pm2 reload", "ar": "npm ci بذكاء، و build، و pm2 reload" } },
-    { "path": "pipelines/laravel/.scripts/deploy.sh", "role": { "en": "Composer, assets, short maintenance window, migrate, optimize", "ar": "Composer والـ assets وفترة صيانة قصيرة و migrate و optimize" } }
+    {
+      "path": "pipelines/basic/.scripts/deploy.sh",
+      "role": {
+        "en": "fetch + reset, optional POST_DEPLOY command",
+        "ar": "fetch و reset، وأمر POST_DEPLOY اختياري"
+      }
+    },
+    {
+      "path": "pipelines/node/.scripts/deploy.sh",
+      "role": {
+        "en": "Smart npm ci, build, pm2 reload",
+        "ar": "npm ci بذكاء، و build، و pm2 reload"
+      }
+    },
+    {
+      "path": "pipelines/laravel/.scripts/deploy.sh",
+      "role": {
+        "en": "Composer, assets, short maintenance window, migrate, optimize",
+        "ar": "Composer والـ assets وفترة صيانة قصيرة و migrate و optimize"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Shared by all three", "ar": "المشترك بين التلاتة" },
-      "body": { "en": "APP_DIR comes from the script's own location, so there is no hard-coded path. safe.directory is added once. git fetch + reset --hard origin/<BRANCH> makes the code match GitHub exactly while untracked files (.env, uploads) stay. The ERR trap prints the failing line.", "ar": "APP_DIR بيتحسب من مكان السكربت نفسه، فمفيش مسار متكتب بإيدك. و safe.directory بيتضاف مرة واحدة. و git fetch مع reset --hard origin/<BRANCH> بيخلي الكود مطابق لـ GitHub بالظبط، والملفات اللي مش متتبعة (.env والـ uploads) بتفضل. ومصيدة ERR بتطبع السطر اللي وقع." }
+      "title": {
+        "en": "Shared by all three",
+        "ar": "المشترك بين التلاتة"
+      },
+      "body": {
+        "en": "APP_DIR comes from the script's own location, so there is no hard-coded path. safe.directory is added once. git fetch + reset --hard origin/<BRANCH> makes the code match GitHub exactly while untracked files (.env, uploads) stay. The ERR trap prints the failing line.",
+        "ar": "APP_DIR بيتحسب من مكان السكربت نفسه، فمفيش مسار متكتب بإيدك. و safe.directory بيتضاف مرة واحدة. و git fetch مع reset --hard origin/<BRANCH> بيخلي الكود مطابق لـ GitHub بالظبط، والملفات اللي مش متتبعة (.env والـ uploads) بتفضل. ومصيدة ERR بتطبع السطر اللي وقع."
+      },
+      "short": {
+        "en": "Shared steps",
+        "ar": "المشترك"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "dep",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "terminal",
+            "label": "deploy.sh"
+          },
+          {
+            "id": "git",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": "fetch\n+ reset",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "= origin/main",
+                  "ar": "= origin/main"
+                },
+                "tone": "gray"
+              }
+            ]
+          },
+          {
+            "id": "dir",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "blue",
+            "glyph": "code",
+            "label": "APP_DIR",
+            "tags": [
+              {
+                "text": {
+                  "en": ".env kept",
+                  "ar": ".env محفوظ"
+                },
+                "tone": "green",
+                "icon": "lock"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "dep",
+            "to": "git"
+          },
+          {
+            "id": "b",
+            "from": "git",
+            "to": "dir"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "node: only do work that is needed", "ar": "node: اعمل اللي محتاجه بس" },
-      "body": { "en": "Exits early if nothing changed and the app is running (FORCE=1 overrides). npm ci only when package.json or package-lock.json changed. LOW_MEMORY=1 stops the app during the build on small servers. pm2 reload restarts with no downtime. The old script ran killall node, which killed every Node process on the server.", "ar": "بيخرج بدري لو مفيش تغيير والتطبيق شغال (و FORCE=1 بيلغي ده). و npm ci بس لو package.json أو package-lock.json اتغيّروا. و LOW_MEMORY=1 بيوقف التطبيق وقت الـ build على السيرفرات الصغيرة. و pm2 reload بيعيد التشغيل من غير توقف. السكربت القديم كان بيعمل killall node، وده كان بيقتل كل عمليات Node على السيرفر." }
+      "title": {
+        "en": "node: only do work that is needed",
+        "ar": "node: اعمل اللي محتاجه بس"
+      },
+      "body": {
+        "en": "Exits early if nothing changed and the app is running (FORCE=1 overrides). npm ci only when package.json or package-lock.json changed. LOW_MEMORY=1 stops the app during the build on small servers. pm2 reload restarts with no downtime. The old script ran killall node, which killed every Node process on the server.",
+        "ar": "بيخرج بدري لو مفيش تغيير والتطبيق شغال (و FORCE=1 بيلغي ده). و npm ci بس لو package.json أو package-lock.json اتغيّروا. و LOW_MEMORY=1 بيوقف التطبيق وقت الـ build على السيرفرات الصغيرة. و pm2 reload بيعيد التشغيل من غير توقف. السكربت القديم كان بيعمل killall node، وده كان بيقتل كل عمليات Node على السيرفر."
+      },
+      "short": "node",
+      "scene": {
+        "nodes": [
+          {
+            "id": "dep",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "terminal",
+            "label": "deploy.sh"
+          },
+          {
+            "id": "ci",
+            "type": "block",
+            "at": [
+              8.8,
+              8.8
+            ],
+            "color": "orange",
+            "glyph": "package",
+            "label": "npm ci",
+            "size": 3.4,
+            "height": 36,
+            "tags": [
+              {
+                "text": {
+                  "en": "only if lock changed",
+                  "ar": "لو الـ lock اتغيّر بس"
+                },
+                "tone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "build",
+            "type": "block",
+            "at": [
+              17.6,
+              17.6
+            ],
+            "color": "blue",
+            "glyph": "box",
+            "label": "build",
+            "size": 3.4,
+            "height": 36
+          },
+          {
+            "id": "pm2",
+            "type": "block",
+            "at": [
+              26.4,
+              26.4
+            ],
+            "color": "green",
+            "glyph": "refresh",
+            "label": "pm2 reload",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "no downtime",
+                  "ar": "من غير توقف"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "dep",
+            "to": "ci"
+          },
+          {
+            "id": "b",
+            "from": "ci",
+            "to": "build"
+          },
+          {
+            "id": "c",
+            "from": "build",
+            "to": "pm2"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "laravel: the maintenance window is short", "ar": "laravel: فترة الصيانة قصيرة" },
-      "body": { "en": "composer install and npm build run while the site is still online. Then artisan down (with BYPASS_SECRET if set), migrate --force, optimize:clear + optimize, storage:link, artisan up, queue:restart, and optionally an OPcache reload through PHP_FPM_SERVICE. The log goes to storage/logs/deploy.log.", "ar": "composer install و npm build بيشتغلوا والموقع لسه شغال. وبعدها artisan down (مع BYPASS_SECRET لو متحدد)، و migrate --force، و optimize:clear مع optimize، و storage:link، و artisan up، و queue:restart، ولو حبيت reload لـ OPcache عن طريق PHP_FPM_SERVICE. واللوج بيروح storage/logs/deploy.log." }
+      "title": {
+        "en": "laravel: the maintenance window is short",
+        "ar": "laravel: فترة الصيانة قصيرة"
+      },
+      "body": {
+        "en": "composer install and npm build run while the site is still online. Then artisan down (with BYPASS_SECRET if set), migrate --force, optimize:clear + optimize, storage:link, artisan up, queue:restart, and optionally an OPcache reload through PHP_FPM_SERVICE. The log goes to storage/logs/deploy.log.",
+        "ar": "composer install و npm build بيشتغلوا والموقع لسه شغال. وبعدها artisan down (مع BYPASS_SECRET لو متحدد)، و migrate --force، و optimize:clear مع optimize، و storage:link، و artisan up، و queue:restart، ولو حبيت reload لـ OPcache عن طريق PHP_FPM_SERVICE. واللوج بيروح storage/logs/deploy.log."
+      },
+      "short": {
+        "en": "Short maintenance",
+        "ar": "صيانة قصيرة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "mz",
+            "type": "zone",
+            "at": [
+              -3.6,
+              4.4
+            ],
+            "span": [
+              7.2,
+              23.200000000000003
+            ],
+            "label": {
+              "en": "MAINTENANCE",
+              "ar": "صيانة"
+            }
+          },
+          {
+            "id": "comp",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "package",
+            "label": "composer",
+            "size": 3.2,
+            "height": 32,
+            "tags": [
+              {
+                "text": {
+                  "en": "site online",
+                  "ar": "الموقع شغال"
+                },
+                "tone": "green"
+              }
+            ]
+          },
+          {
+            "id": "down",
+            "type": "block",
+            "at": [
+              0,
+              8
+            ],
+            "color": "orange",
+            "glyph": "alert",
+            "label": "down",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              0,
+              16
+            ],
+            "label": "migrate",
+            "color": "purple"
+          },
+          {
+            "id": "up",
+            "type": "block",
+            "at": [
+              0,
+              24
+            ],
+            "color": "green",
+            "glyph": "check",
+            "label": "up",
+            "size": 3.2,
+            "height": 32,
+            "tags": [
+              {
+                "text": {
+                  "en": "queue:restart",
+                  "ar": "queue:restart"
+                },
+                "tone": "green",
+                "icon": "refresh"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "comp",
+            "to": "down"
+          },
+          {
+            "id": "b",
+            "from": "down",
+            "to": "db"
+          },
+          {
+            "id": "c",
+            "from": "db",
+            "to": "up"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "laravel: failures stay down on purpose", "ar": "laravel: لو فشل بيفضل مقفول بقصد" },
-      "body": { "en": "If a step fails after artisan down, the site stays in maintenance mode, because the code or database may be half updated. The message tells you to fix it and re-run, or to run php artisan up.", "ar": "لو خطوة فشلت بعد artisan down، الموقع بيفضل في وضع الصيانة، لأن الكود أو الداتابيز ممكن يكونوا اتحدّثوا نص نص. والرسالة بتقولك تصلّح وتعيد التشغيل، أو تشغّل php artisan up." },
-      "code": "cd /var/www/my-app && BRANCH=main bash .scripts/deploy.sh"
+      "title": {
+        "en": "laravel: failures stay down on purpose",
+        "ar": "laravel: لو فشل بيفضل مقفول بقصد"
+      },
+      "body": {
+        "en": "If a step fails after artisan down, the site stays in maintenance mode, because the code or database may be half updated. The message tells you to fix it and re-run, or to run php artisan up.",
+        "ar": "لو خطوة فشلت بعد artisan down، الموقع بيفضل في وضع الصيانة، لأن الكود أو الداتابيز ممكن يكونوا اتحدّثوا نص نص. والرسالة بتقولك تصلّح وتعيد التشغيل، أو تشغّل php artisan up."
+      },
+      "code": "cd /var/www/my-app && BRANCH=main bash .scripts/deploy.sh",
+      "short": {
+        "en": "Fails safe",
+        "ar": "بيفشل بأمان"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "down",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "orange",
+            "glyph": "alert",
+            "label": "down",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "label": "migrate",
+            "color": "purple",
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "✖ failed",
+                  "ar": "✖ فشل"
+                },
+                "tone": "red",
+                "icon": "alert"
+              }
+            ]
+          },
+          {
+            "id": "site",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "slab",
+            "glyph": "globe",
+            "label": {
+              "en": "site",
+              "ar": "الموقع"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "stays in maintenance",
+                  "ar": "بيفضل في الصيانة"
+                },
+                "tone": "amber",
+                "icon": "lock"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "down",
+            "to": "db"
+          },
+          {
+            "id": "b",
+            "from": "db",
+            "to": "site",
+            "style": "muted"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "reset --hard deletes any change made by hand on the server. The repository is the source of truth.", "ar": "reset --hard بيمسح أي تعديل اتعمل بالإيد على السيرفر. الـ repo هو المرجع." }
+    {
+      "en": "reset --hard deletes any change made by hand on the server. The repository is the source of truth.",
+      "ar": "reset --hard بيمسح أي تعديل اتعمل بالإيد على السيرفر. الـ repo هو المرجع."
+    }
   ],
-  "related": ["how-pipelines-work", "laravel-docker"]
+  "related": [
+    "how-pipelines-work",
+    "laravel-docker"
+  ]
 }

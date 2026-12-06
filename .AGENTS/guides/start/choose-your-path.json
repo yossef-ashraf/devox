@@ -1,45 +1,689 @@
 {
   "kind": "howto",
-  "title": { "en": "Choose your path", "ar": "اختار طريقك" },
+  "title": {
+    "en": "Choose your path",
+    "ar": "اختار طريقك"
+  },
   "summary": {
     "en": "Answer one question, \"what am I trying to do?\", and this page tells you which script, stack or guide to open.",
     "ar": "جاوب على سؤال واحد \"أنا عايز أعمل إيه؟\"، والصفحة دي تقولك تفتح أنهي سكربت أو stack أو دليل."
   },
   "files": [
-    { "path": "README.md", "role": { "en": "The same table, on GitHub", "ar": "نفس الجدول، على GitHub" } }
+    {
+      "path": "README.md",
+      "role": {
+        "en": "The same table, on GitHub",
+        "ar": "نفس الجدول، على GitHub"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "I have a brand-new VPS", "ar": "عندي VPS جديد خالص" },
-      "body": { "en": "Run server-bootstrap.sh once. It upgrades the system, sets the timezone, adds swap, turns on the firewall without locking SSH, and enables fail2ban and security updates.", "ar": "شغّل server-bootstrap.sh مرة واحدة. بيحدّث النظام ويظبط التوقيت ويضيف swap ويشغّل الفايرول من غير ما يقفل SSH، ويشغّل fail2ban والتحديثات الأمنية." },
-      "code": "sudo TIMEZONE=Africa/Cairo DEPLOY_USER=deploy ./server-bootstrap.sh"
+      "title": {
+        "en": "I have a brand-new VPS",
+        "ar": "عندي VPS جديد خالص"
+      },
+      "body": {
+        "en": "Run server-bootstrap.sh once. It upgrades the system, sets the timezone, adds swap, turns on the firewall without locking SSH, and enables fail2ban and security updates.",
+        "ar": "شغّل server-bootstrap.sh مرة واحدة. بيحدّث النظام ويظبط التوقيت ويضيف swap ويشغّل الفايرول من غير ما يقفل SSH، ويشغّل fail2ban والتحديثات الأمنية."
+      },
+      "code": "sudo TIMEZONE=Africa/Cairo DEPLOY_USER=deploy ./server-bootstrap.sh",
+      "short": {
+        "en": "New VPS",
+        "ar": "VPS جديد"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "boot",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "blue",
+            "glyph": "shield",
+            "label": "bootstrap",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "UFW · swap · fail2ban",
+                  "ar": "UFW و swap و fail2ban"
+                },
+                "tone": "blue"
+              }
+            ]
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "VPS"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "boot",
+            "label": "sudo"
+          },
+          {
+            "id": "b",
+            "from": "boot",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "I want to host PHP, WordPress or Laravel", "ar": "عايز أرفع PHP أو WordPress أو Laravel" },
-      "body": { "en": "lemp-setup.sh installs Nginx, MySQL, PHP-FPM and Composer, brings your code from git or a ZIP, imports your SQL, and for Laravel also runs composer install and creates .env.", "ar": "lemp-setup.sh بيسطّب Nginx و MySQL و PHP-FPM و Composer، ويجيب الكود من git أو ZIP، ويستورد الـ SQL، ولو Laravel كمان بيعمل composer install ويعمل .env." },
-      "code": "sudo PROJECT_NAME=shop GIT_REPO_URL=git@github.com:org/shop.git ./lemp-setup.sh"
+      "title": {
+        "en": "I want to host PHP, WordPress or Laravel",
+        "ar": "عايز أرفع PHP أو WordPress أو Laravel"
+      },
+      "body": {
+        "en": "lemp-setup.sh installs Nginx, MySQL, PHP-FPM and Composer, brings your code from git or a ZIP, imports your SQL, and for Laravel also runs composer install and creates .env.",
+        "ar": "lemp-setup.sh بيسطّب Nginx و MySQL و PHP-FPM و Composer، ويجيب الكود من git أو ZIP، ويستورد الـ SQL، ولو Laravel كمان بيعمل composer install ويعمل .env."
+      },
+      "code": "sudo PROJECT_NAME=shop GIT_REPO_URL=git@github.com:org/shop.git ./lemp-setup.sh",
+      "short": "PHP · Laravel",
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx"
+          },
+          {
+            "id": "php",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "purple",
+            "glyph": "code",
+            "label": "PHP-FPM",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "WordPress · Laravel",
+                  "ar": "WordPress و Laravel"
+                },
+                "tone": "violet"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              23,
+              9
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "nginx",
+            "label": "https"
+          },
+          {
+            "id": "b",
+            "from": "nginx",
+            "to": "php"
+          },
+          {
+            "id": "c",
+            "from": "php",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "I want to host a Node.js app", "ar": "عايز أرفع تطبيق Node.js" },
-      "body": { "en": "node-setup.sh installs Node and PM2, runs your app as a normal user that restarts on boot, puts Nginx in front, and can create a MySQL or MongoDB database.", "ar": "node-setup.sh بيسطّب Node و PM2، ويشغّل تطبيقك بيوزر عادي بيقوم تاني مع الريستارت، ويحط Nginx قدامه، وممكن يعمل داتابيز MySQL أو MongoDB." },
-      "code": "sudo PROJECT_NAME=api APP_PORT=4000 DB_TYPE=mongodb ./node-setup.sh"
+      "title": {
+        "en": "I want to host a Node.js app",
+        "ar": "عايز أرفع تطبيق Node.js"
+      },
+      "body": {
+        "en": "node-setup.sh installs Node and PM2, runs your app as a normal user that restarts on boot, puts Nginx in front, and can create a MySQL or MongoDB database.",
+        "ar": "node-setup.sh بيسطّب Node و PM2، ويشغّل تطبيقك بيوزر عادي بيقوم تاني مع الريستارت، ويحط Nginx قدامه، وممكن يعمل داتابيز MySQL أو MongoDB."
+      },
+      "code": "sudo PROJECT_NAME=api APP_PORT=4000 DB_TYPE=mongodb ./node-setup.sh",
+      "short": "Node.js",
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx"
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "code",
+            "label": "Node",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "PM2",
+                  "ar": "PM2"
+                },
+                "tone": "green",
+                "icon": "refresh"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              23,
+              9
+            ],
+            "label": "MySQL / Mongo",
+            "color": "blue"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "nginx",
+            "label": "https"
+          },
+          {
+            "id": "b",
+            "from": "nginx",
+            "to": "app",
+            "label": ":3000"
+          },
+          {
+            "id": "c",
+            "from": "app",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "I want n8n, RabbitMQ or HTTPS", "ar": "عايز n8n أو RabbitMQ أو HTTPS" },
-      "body": { "en": "n8n-setup.sh for workflow automation, rabbitmq-setup.sh for Laravel queues, ssl-setup.sh to add a free Let's Encrypt certificate to a site that already works over HTTP.", "ar": "n8n-setup.sh للأتمتة، و rabbitmq-setup.sh لطوابير Laravel، و ssl-setup.sh عشان تضيف شهادة Let's Encrypt مجانية لموقع شغال على HTTP." }
+      "title": {
+        "en": "I want n8n, RabbitMQ or HTTPS",
+        "ar": "عايز n8n أو RabbitMQ أو HTTPS"
+      },
+      "body": {
+        "en": "n8n-setup.sh for workflow automation, rabbitmq-setup.sh for Laravel queues, ssl-setup.sh to add a free Let's Encrypt certificate to a site that already works over HTTP.",
+        "ar": "n8n-setup.sh للأتمتة، و rabbitmq-setup.sh لطوابير Laravel، و ssl-setup.sh عشان تضيف شهادة Let's Encrypt مجانية لموقع شغال على HTTP."
+      },
+      "short": {
+        "en": "n8n · queues · HTTPS",
+        "ar": "n8n وطوابير و HTTPS"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "n8n",
+            "type": "block",
+            "at": [
+              3.999999999999999,
+              15.2
+            ],
+            "color": "orange",
+            "glyph": "workflow",
+            "label": "n8n"
+          },
+          {
+            "id": "rmq",
+            "type": "block",
+            "at": [
+              15.8,
+              13
+            ],
+            "color": "yellow",
+            "glyph": "rabbit",
+            "label": "RabbitMQ"
+          },
+          {
+            "id": "ssl",
+            "type": "block",
+            "at": [
+              18,
+              1.1999999999999993
+            ],
+            "color": "green",
+            "glyph": "lock",
+            "label": "HTTPS"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "n8n",
+            "style": "dashed"
+          },
+          {
+            "id": "b",
+            "from": "you",
+            "to": "rmq",
+            "style": "dashed"
+          },
+          {
+            "id": "c",
+            "from": "you",
+            "to": "ssl",
+            "style": "dashed"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "I want the stack on my laptop", "ar": "عايز الـ stack على اللابتوب" },
-      "body": { "en": "Open docker/, pick a stack, copy .env.example to .env, then docker compose up -d --build.", "ar": "افتح docker/، واختار stack، وانسخ .env.example لـ .env، وبعدها docker compose up -d --build." }
+      "title": {
+        "en": "I want the stack on my laptop",
+        "ar": "عايز الـ stack على اللابتوب"
+      },
+      "body": {
+        "en": "Open docker/, pick a stack, copy .env.example to .env, then docker compose up -d --build.",
+        "ar": "افتح docker/، واختار stack، وانسخ .env.example لـ .env، وبعدها docker compose up -d --build."
+      },
+      "short": {
+        "en": "On my laptop",
+        "ar": "على جهازي"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "dz",
+            "type": "zone",
+            "at": [
+              5.3,
+              6.2
+            ],
+            "span": [
+              17.299999999999997,
+              17.3
+            ],
+            "label": "DOCKER COMPOSE"
+          },
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              -4.8,
+              -4.8
+            ],
+            "label": {
+              "en": "laptop",
+              "ar": "جهازك"
+            }
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "purple",
+            "glyph": "container",
+            "label": "app",
+            "state": "focus"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              18.4,
+              18.4
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          },
+          {
+            "id": "tools",
+            "type": "block",
+            "at": [
+              9.5,
+              19.3
+            ],
+            "color": "slab",
+            "glyph": "gauge",
+            "label": "tools",
+            "size": 3,
+            "height": 30,
+            "state": "dim",
+            "tags": [
+              {
+                "text": {
+                  "en": "--profile tools",
+                  "ar": "--profile tools"
+                },
+                "tone": "gray"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "app",
+            "label": "compose up"
+          },
+          {
+            "id": "b",
+            "from": "app",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "I want every push to deploy itself", "ar": "عايز كل push ينشر نفسه" },
-      "body": { "en": "Copy a folder from pipelines/ (basic, node or laravel) into your project and add five GitHub secrets. Pull requests only run tests; only pushes to main deploy.", "ar": "انسخ فولدر من pipelines/ (basic أو node أو laravel) جوه مشروعك وضيف خمس secrets على GitHub. الـ pull requests بتشغّل الاختبارات بس، والـ push على main بس هو اللي بينشر." }
+      "title": {
+        "en": "I want every push to deploy itself",
+        "ar": "عايز كل push ينشر نفسه"
+      },
+      "body": {
+        "en": "Copy a folder from pipelines/ (basic, node or laravel) into your project and add five GitHub secrets. Pull requests only run tests; only pushes to main deploy.",
+        "ar": "انسخ فولدر من pipelines/ (basic أو node أو laravel) جوه مشروعك وضيف خمس secrets على GitHub. الـ pull requests بتشغّل الاختبارات بس، والـ push على main بس هو اللي بينشر."
+      },
+      "short": {
+        "en": "Push to deploy",
+        "ar": "push = نشر"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "gh",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": "GitHub",
+            "tags": [
+              {
+                "text": {
+                  "en": "tests",
+                  "ar": "اختبارات"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": {
+              "en": "server",
+              "ar": "السيرفر"
+            },
+            "tags": [
+              {
+                "text": {
+                  "en": "deploy.sh",
+                  "ar": "deploy.sh"
+                },
+                "tone": "blue",
+                "icon": "terminal"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "gh",
+            "label": "git push"
+          },
+          {
+            "id": "b",
+            "from": "gh",
+            "to": "vps",
+            "label": "SSH"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false,
+            "rate": 0.6
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Something is broken on the server", "ar": "في حاجة بايظة على السيرفر" },
-      "body": { "en": "\"Permission denied (publickey)\" → ssh-deploy-keys. 502 Bad Gateway → the Nginx guide's troubleshooting table. WebSockets fail → reverb-websocket. A command you forgot → quick-reference.", "ar": "\"Permission denied (publickey)\" ← ssh-deploy-keys. و 502 Bad Gateway ← جدول المشاكل في دليل Nginx. والـ WebSockets مش شغالة ← reverb-websocket. وأمر نسيته ← quick-reference." }
+      "title": {
+        "en": "Something is broken on the server",
+        "ar": "في حاجة بايظة على السيرفر"
+      },
+      "body": {
+        "en": "\"Permission denied (publickey)\" → ssh-deploy-keys. 502 Bad Gateway → the Nginx guide's troubleshooting table. WebSockets fail → reverb-websocket. A command you forgot → quick-reference.",
+        "ar": "\"Permission denied (publickey)\" ← ssh-deploy-keys. و 502 Bad Gateway ← جدول المشاكل في دليل Nginx. والـ WebSockets مش شغالة ← reverb-websocket. وأمر نسيته ← quick-reference."
+      },
+      "short": {
+        "en": "Broken?",
+        "ar": "حاجة بايظة؟"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": {
+              "en": "server",
+              "ar": "السيرفر"
+            },
+            "state": "hot",
+            "tags": [
+              {
+                "text": {
+                  "en": "502 Bad Gateway",
+                  "ar": "502 Bad Gateway"
+                },
+                "tone": "red",
+                "icon": "alert"
+              },
+              {
+                "text": {
+                  "en": "publickey",
+                  "ar": "publickey"
+                },
+                "tone": "red",
+                "icon": "key"
+              }
+            ]
+          },
+          {
+            "id": "docs",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "orange",
+            "glyph": "book",
+            "label": "docs/",
+            "tags": [
+              {
+                "text": {
+                  "en": "the fix",
+                  "ar": "الحل"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "docs",
+            "to": "vps",
+            "label": {
+              "en": "troubleshooting",
+              "ar": "حل المشاكل"
+            },
+            "style": "dashed"
+          }
+        ],
+        "flows": []
+      }
     }
   ],
-  "related": ["server-bootstrap", "lemp-setup", "node-setup", "docker-stacks", "how-pipelines-work", "docs-library"]
+  "related": [
+    "server-bootstrap",
+    "lemp-setup",
+    "node-setup",
+    "docker-stacks",
+    "how-pipelines-work",
+    "docs-library"
+  ]
 }

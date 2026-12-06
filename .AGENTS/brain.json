@@ -7,68 +7,404 @@
     "en": "Server setup scripts, Docker stacks, deploy pipelines and DevOps notes — explained.",
     "ar": "سكربتات تجهيز السيرفرات، و Docker، و pipelines للنشر، وملاحظات DevOps — بالشرح."
   },
+  "hud": [
+    {
+      "icon": "terminal",
+      "label": {
+        "en": "Setup scripts",
+        "ar": "سكربتات"
+      },
+      "value": "6"
+    },
+    {
+      "icon": "container",
+      "label": {
+        "en": "Docker stacks",
+        "ar": "Docker"
+      },
+      "value": "5"
+    },
+    {
+      "icon": "rocket",
+      "label": {
+        "en": "Pipelines",
+        "ar": "Pipelines"
+      },
+      "value": "3"
+    },
+    {
+      "icon": "book",
+      "label": {
+        "en": "Docs",
+        "ar": "أدلة"
+      },
+      "value": "14"
+    },
+    {
+      "icon": "server",
+      "label": {
+        "en": "Target",
+        "ar": "السيرفر"
+      },
+      "value": "Ubuntu 22/24"
+    }
+  ],
   "modules": [
     {
-      "id": "start", "num": "01", "tone": "sand",
-      "title": { "en": "Start here", "ar": "ابدأ من هنا" },
-      "guides": ["what-is-devox", "choose-your-path"],
+      "id": "start",
+      "num": "01",
+      "tone": "sand",
+      "title": {
+        "en": "Start here",
+        "ar": "ابدأ من هنا"
+      },
+      "guides": [
+        "what-is-devox",
+        "choose-your-path"
+      ],
       "docs": [
-        { "id": "readme", "file": "README.md", "title": { "en": "README", "ar": "README" }, "summary": { "en": "The repository front page", "ar": "الصفحة الرئيسية للـ repo" } },
-        { "id": "treecode", "file": ".AGENTS/TREECODE.md", "title": { "en": "Tree code", "ar": "شجرة الكود" }, "summary": { "en": "Every folder and file, and why it exists", "ar": "كل فولدر وملف، وموجود ليه" } },
-        { "id": "dependencies", "file": ".AGENTS/DEPENDENCIES.md", "title": { "en": "Dependencies", "ar": "الاعتماديات" }, "summary": { "en": "Every outside package, repo and image the project uses", "ar": "كل باكدج ومستودع وصورة من بره المشروع بيستخدمها" } },
-        { "id": "timeline", "file": ".AGENTS/TIMELINE.md", "title": { "en": "Timeline", "ar": "التسلسل الزمني" }, "summary": { "en": "How the repository changed over time", "ar": "الـ repo اتغيّر إزاي مع الوقت" } },
-        { "id": "agents", "file": "AGENTS.md", "title": { "en": "Rules for AI agents", "ar": "قواعد وكلاء الـ AI" }, "summary": { "en": "What an agent must read and update", "ar": "الوكيل لازم يقرا ويحدّث إيه" } }
+        {
+          "id": "readme",
+          "file": "README.md",
+          "title": {
+            "en": "README",
+            "ar": "README"
+          },
+          "summary": {
+            "en": "The repository front page",
+            "ar": "الصفحة الرئيسية للـ repo"
+          }
+        },
+        {
+          "id": "treecode",
+          "file": ".AGENTS/TREECODE.md",
+          "title": {
+            "en": "Tree code",
+            "ar": "شجرة الكود"
+          },
+          "summary": {
+            "en": "Every folder and file, and why it exists",
+            "ar": "كل فولدر وملف، وموجود ليه"
+          }
+        },
+        {
+          "id": "dependencies",
+          "file": ".AGENTS/DEPENDENCIES.md",
+          "title": {
+            "en": "Dependencies",
+            "ar": "الاعتماديات"
+          },
+          "summary": {
+            "en": "Every outside package, repo and image the project uses",
+            "ar": "كل باكدج ومستودع وصورة من بره المشروع بيستخدمها"
+          }
+        },
+        {
+          "id": "timeline",
+          "file": ".AGENTS/TIMELINE.md",
+          "title": {
+            "en": "Timeline",
+            "ar": "التسلسل الزمني"
+          },
+          "summary": {
+            "en": "How the repository changed over time",
+            "ar": "الـ repo اتغيّر إزاي مع الوقت"
+          }
+        },
+        {
+          "id": "agents",
+          "file": "AGENTS.md",
+          "title": {
+            "en": "Rules for AI agents",
+            "ar": "قواعد وكلاء الـ AI"
+          },
+          "summary": {
+            "en": "What an agent must read and update",
+            "ar": "الوكيل لازم يقرا ويحدّث إيه"
+          }
+        }
       ]
     },
     {
-      "id": "scripts", "num": "02", "tone": "blue",
-      "title": { "en": "Server scripts", "ar": "سكربتات السيرفر" },
-      "guides": ["how-scripts-work", "server-bootstrap", "lemp-setup", "node-setup", "n8n-setup", "rabbitmq-setup", "ssl-setup"],
+      "id": "scripts",
+      "num": "02",
+      "tone": "blue",
+      "title": {
+        "en": "Server scripts",
+        "ar": "سكربتات السيرفر"
+      },
+      "guides": [
+        "how-scripts-work",
+        "server-bootstrap",
+        "lemp-setup",
+        "node-setup",
+        "n8n-setup",
+        "rabbitmq-setup",
+        "ssl-setup"
+      ],
       "docs": [
-        { "id": "scripts-readme", "file": "scripts/README.md", "title": { "en": "scripts/README", "ar": "scripts/README" }, "summary": { "en": "Options, examples and the old → new table", "ar": "الخيارات والأمثلة وجدول القديم ← الجديد" } }
+        {
+          "id": "scripts-readme",
+          "file": "scripts/README.md",
+          "title": {
+            "en": "scripts/README",
+            "ar": "scripts/README"
+          },
+          "summary": {
+            "en": "Options, examples and the old → new table",
+            "ar": "الخيارات والأمثلة وجدول القديم ← الجديد"
+          }
+        }
       ]
     },
     {
-      "id": "docker", "num": "03", "tone": "violet",
-      "title": { "en": "Docker stacks", "ar": "Docker" },
-      "guides": ["docker-stacks", "laravel-docker"],
+      "id": "docker",
+      "num": "03",
+      "tone": "violet",
+      "title": {
+        "en": "Docker stacks",
+        "ar": "Docker"
+      },
+      "guides": [
+        "docker-stacks",
+        "laravel-docker"
+      ],
       "docs": [
-        { "id": "docker-readme", "file": "docker/README.md", "title": { "en": "docker/README", "ar": "docker/README" }, "summary": { "en": "Ports, profiles and commands for every stack", "ar": "البورتات والـ profiles والأوامر لكل stack" } }
+        {
+          "id": "docker-readme",
+          "file": "docker/README.md",
+          "title": {
+            "en": "docker/README",
+            "ar": "docker/README"
+          },
+          "summary": {
+            "en": "Ports, profiles and commands for every stack",
+            "ar": "البورتات والـ profiles والأوامر لكل stack"
+          }
+        }
       ]
     },
     {
-      "id": "pipelines", "num": "04", "tone": "green",
-      "title": { "en": "Deploy pipelines", "ar": "pipelines النشر" },
-      "guides": ["how-pipelines-work", "deploy-scripts"],
+      "id": "pipelines",
+      "num": "04",
+      "tone": "green",
+      "title": {
+        "en": "Deploy pipelines",
+        "ar": "pipelines النشر"
+      },
+      "guides": [
+        "how-pipelines-work",
+        "deploy-scripts"
+      ],
       "docs": [
-        { "id": "pipelines-readme", "file": "pipelines/README.md", "title": { "en": "pipelines/README", "ar": "pipelines/README" }, "summary": { "en": "Secrets, setup and troubleshooting", "ar": "الـ secrets والتجهيز وحل المشاكل" } }
+        {
+          "id": "pipelines-readme",
+          "file": "pipelines/README.md",
+          "title": {
+            "en": "pipelines/README",
+            "ar": "pipelines/README"
+          },
+          "summary": {
+            "en": "Secrets, setup and troubleshooting",
+            "ar": "الـ secrets والتجهيز وحل المشاكل"
+          }
+        }
       ]
     },
     {
-      "id": "knowledge", "num": "05", "tone": "orange",
-      "title": { "en": "Knowledge base", "ar": "المكتبة" },
-      "guides": ["docs-library"],
+      "id": "knowledge",
+      "num": "05",
+      "tone": "orange",
+      "title": {
+        "en": "Knowledge base",
+        "ar": "المكتبة"
+      },
+      "guides": [
+        "docs-library"
+      ],
       "docs": [
-        { "id": "quick-reference", "file": "docs/quick-reference.md", "title": { "en": "Quick reference", "ar": "مرجع سريع" }, "summary": { "en": "Daily commands on one page", "ar": "أوامر كل يوم في صفحة" } },
-        { "id": "nginx", "file": "docs/server/nginx.md", "title": { "en": "Nginx", "ar": "Nginx" }, "summary": { "en": "Server blocks and common errors", "ar": "server blocks والأخطاء المشهورة" } },
-        { "id": "ssl", "file": "docs/server/ssl.md", "title": { "en": "SSL certificates", "ar": "شهادات SSL" }, "summary": { "en": "Let's Encrypt and paid certificates", "ar": "Let's Encrypt والشهادات المدفوعة" } },
-        { "id": "installation", "file": "docs/server/installation.md", "title": { "en": "Manual installation", "ar": "تسطيب يدوي" }, "summary": { "en": "Nginx, Node, Composer, PHP by hand", "ar": "Nginx و Node و Composer و PHP بالإيد" } },
-        { "id": "git-commands", "file": "docs/git/commands.md", "title": { "en": "Git commands", "ar": "أوامر Git" }, "summary": { "en": "Git by task, with undo table", "ar": "Git على حسب المهمة، ومعاه جدول التراجع" } },
-        { "id": "ssh-deploy-keys", "file": "docs/git/ssh-deploy-keys.md", "title": { "en": "SSH deploy keys", "ar": "مفاتيح SSH للنشر" }, "summary": { "en": "Permission denied (publickey)", "ar": "Permission denied (publickey)" } },
-        { "id": "release-tags", "file": "docs/git/release-tags.md", "title": { "en": "Tags & releases", "ar": "Tags و Releases" }, "summary": { "en": "Versioning with git tags", "ar": "الإصدارات بـ git tags" } },
-        { "id": "reverb", "file": "docs/laravel/reverb-websocket.md", "title": { "en": "Laravel Reverb", "ar": "Laravel Reverb" }, "summary": { "en": "WebSockets behind Nginx", "ar": "WebSockets ورا Nginx" } },
-        { "id": "rabbitmq", "file": "docs/laravel/rabbitmq.md", "title": { "en": "Laravel + RabbitMQ", "ar": "Laravel و RabbitMQ" }, "summary": { "en": "Queues with Supervisor", "ar": "الطوابير مع Supervisor" } },
-        { "id": "mysql", "file": "docs/tools/mysql.md", "title": { "en": "MySQL", "ar": "MySQL" }, "summary": { "en": "Users, backups, restores", "ar": "يوزرز ونسخ احتياطي واسترجاع" } },
-        { "id": "n8n", "file": "docs/tools/n8n.md", "title": { "en": "n8n by hand", "ar": "n8n يدوي" }, "summary": { "en": "What n8n-setup.sh automates", "ar": "اللي n8n-setup.sh بيعمله أوتوماتيك" } },
-        { "id": "strapi", "file": "docs/tools/strapi.md", "title": { "en": "Strapi", "ar": "Strapi" }, "summary": { "en": "Strapi + Vite deployment", "ar": "نشر Strapi مع Vite" } },
-        { "id": "apache-benchmark", "file": "docs/tools/apache-benchmark.md", "title": { "en": "Load testing (ab)", "ar": "اختبار ضغط (ab)" }, "summary": { "en": "Apache Benchmark basics", "ar": "أساسيات Apache Benchmark" } },
-        { "id": "file-monitoring", "file": "docs/tools/file-monitoring.md", "title": { "en": "File monitoring", "ar": "مراقبة الملفات" }, "summary": { "en": "inotify-tools watcher", "ar": "مراقبة بـ inotify-tools" } }
+        {
+          "id": "quick-reference",
+          "file": "docs/quick-reference.md",
+          "title": {
+            "en": "Quick reference",
+            "ar": "مرجع سريع"
+          },
+          "summary": {
+            "en": "Daily commands on one page",
+            "ar": "أوامر كل يوم في صفحة"
+          }
+        },
+        {
+          "id": "nginx",
+          "file": "docs/server/nginx.md",
+          "title": {
+            "en": "Nginx",
+            "ar": "Nginx"
+          },
+          "summary": {
+            "en": "Server blocks and common errors",
+            "ar": "server blocks والأخطاء المشهورة"
+          }
+        },
+        {
+          "id": "ssl",
+          "file": "docs/server/ssl.md",
+          "title": {
+            "en": "SSL certificates",
+            "ar": "شهادات SSL"
+          },
+          "summary": {
+            "en": "Let's Encrypt and paid certificates",
+            "ar": "Let's Encrypt والشهادات المدفوعة"
+          }
+        },
+        {
+          "id": "installation",
+          "file": "docs/server/installation.md",
+          "title": {
+            "en": "Manual installation",
+            "ar": "تسطيب يدوي"
+          },
+          "summary": {
+            "en": "Nginx, Node, Composer, PHP by hand",
+            "ar": "Nginx و Node و Composer و PHP بالإيد"
+          }
+        },
+        {
+          "id": "git-commands",
+          "file": "docs/git/commands.md",
+          "title": {
+            "en": "Git commands",
+            "ar": "أوامر Git"
+          },
+          "summary": {
+            "en": "Git by task, with undo table",
+            "ar": "Git على حسب المهمة، ومعاه جدول التراجع"
+          }
+        },
+        {
+          "id": "ssh-deploy-keys",
+          "file": "docs/git/ssh-deploy-keys.md",
+          "title": {
+            "en": "SSH deploy keys",
+            "ar": "مفاتيح SSH للنشر"
+          },
+          "summary": {
+            "en": "Permission denied (publickey)",
+            "ar": "Permission denied (publickey)"
+          }
+        },
+        {
+          "id": "release-tags",
+          "file": "docs/git/release-tags.md",
+          "title": {
+            "en": "Tags & releases",
+            "ar": "Tags و Releases"
+          },
+          "summary": {
+            "en": "Versioning with git tags",
+            "ar": "الإصدارات بـ git tags"
+          }
+        },
+        {
+          "id": "reverb",
+          "file": "docs/laravel/reverb-websocket.md",
+          "title": {
+            "en": "Laravel Reverb",
+            "ar": "Laravel Reverb"
+          },
+          "summary": {
+            "en": "WebSockets behind Nginx",
+            "ar": "WebSockets ورا Nginx"
+          }
+        },
+        {
+          "id": "rabbitmq",
+          "file": "docs/laravel/rabbitmq.md",
+          "title": {
+            "en": "Laravel + RabbitMQ",
+            "ar": "Laravel و RabbitMQ"
+          },
+          "summary": {
+            "en": "Queues with Supervisor",
+            "ar": "الطوابير مع Supervisor"
+          }
+        },
+        {
+          "id": "mysql",
+          "file": "docs/tools/mysql.md",
+          "title": {
+            "en": "MySQL",
+            "ar": "MySQL"
+          },
+          "summary": {
+            "en": "Users, backups, restores",
+            "ar": "يوزرز ونسخ احتياطي واسترجاع"
+          }
+        },
+        {
+          "id": "n8n",
+          "file": "docs/tools/n8n.md",
+          "title": {
+            "en": "n8n by hand",
+            "ar": "n8n يدوي"
+          },
+          "summary": {
+            "en": "What n8n-setup.sh automates",
+            "ar": "اللي n8n-setup.sh بيعمله أوتوماتيك"
+          }
+        },
+        {
+          "id": "strapi",
+          "file": "docs/tools/strapi.md",
+          "title": {
+            "en": "Strapi",
+            "ar": "Strapi"
+          },
+          "summary": {
+            "en": "Strapi + Vite deployment",
+            "ar": "نشر Strapi مع Vite"
+          }
+        },
+        {
+          "id": "apache-benchmark",
+          "file": "docs/tools/apache-benchmark.md",
+          "title": {
+            "en": "Load testing (ab)",
+            "ar": "اختبار ضغط (ab)"
+          },
+          "summary": {
+            "en": "Apache Benchmark basics",
+            "ar": "أساسيات Apache Benchmark"
+          }
+        },
+        {
+          "id": "file-monitoring",
+          "file": "docs/tools/file-monitoring.md",
+          "title": {
+            "en": "File monitoring",
+            "ar": "مراقبة الملفات"
+          },
+          "summary": {
+            "en": "inotify-tools watcher",
+            "ar": "مراقبة بـ inotify-tools"
+          }
+        }
       ]
     },
     {
-      "id": "quality", "num": "06", "tone": "red",
-      "title": { "en": "Quality & history", "ar": "الجودة والتاريخ" },
-      "guides": ["refactor-audit", "quality-checks"],
+      "id": "quality",
+      "num": "06",
+      "tone": "red",
+      "title": {
+        "en": "Quality & history",
+        "ar": "الجودة والتاريخ"
+      },
+      "guides": [
+        "refactor-audit",
+        "quality-checks"
+      ],
       "docs": []
     }
   ]

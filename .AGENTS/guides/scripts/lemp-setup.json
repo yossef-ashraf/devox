@@ -1,49 +1,720 @@
 {
   "kind": "howto",
-  "title": { "en": "lemp-setup.sh — PHP, WordPress, Laravel", "ar": "lemp-setup.sh — PHP و WordPress و Laravel" },
+  "title": {
+    "en": "lemp-setup.sh — PHP, WordPress, Laravel",
+    "ar": "lemp-setup.sh — PHP و WordPress و Laravel"
+  },
   "summary": {
     "en": "Nginx + MySQL + PHP-FPM + Composer, then your code from git, a ZIP or a placeholder page, with SQL import, Laravel auto-setup, safe permissions and optional HTTPS.",
     "ar": "Nginx و MySQL و PHP-FPM و Composer، وبعدها الكود بتاعك من git أو ZIP أو صفحة مؤقتة، مع استيراد SQL، وتجهيز Laravel أوتوماتيك، وصلاحيات آمنة، و HTTPS لو حبيت."
   },
   "files": [
-    { "path": "scripts/lemp-setup.sh", "role": { "en": "The script (replaces server-init, server-full-init, server-start and its duplicate)", "ar": "السكربت (بدل server-init و server-full-init و server-start والنسخة المكررة منه)" } },
-    { "path": "scripts/examples/lemp.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } }
+    {
+      "path": "scripts/lemp-setup.sh",
+      "role": {
+        "en": "The script (replaces server-init, server-full-init, server-start and its duplicate)",
+        "ar": "السكربت (بدل server-init و server-full-init و server-start والنسخة المكررة منه)"
+      }
+    },
+    {
+      "path": "scripts/examples/lemp.env",
+      "role": {
+        "en": "Example settings",
+        "ar": "مثال للإعدادات"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Main settings", "ar": "أهم الإعدادات" },
-      "body": { "en": "PROJECT_NAME (folder /var/www/<name>), DOMAIN (space separated, \"_\" = any), PHP_VERSION (8.3), DB_NAME/DB_USER/DB_PASS, one source (GIT_REPO_URL + GIT_BRANCH, or ZIP_FILE_PATH), SQL_FILE_PATH, ENABLE_SSL + SSL_EMAIL.", "ar": "PROJECT_NAME (الفولدر /var/www/<name>)، و DOMAIN (مفصولة بمسافة، \"_\" يعني أي حاجة)، و PHP_VERSION (8.3)، و DB_NAME/DB_USER/DB_PASS، ومصدر واحد (GIT_REPO_URL مع GIT_BRANCH، أو ZIP_FILE_PATH)، و SQL_FILE_PATH، و ENABLE_SSL مع SSL_EMAIL." }
+      "title": {
+        "en": "Main settings",
+        "ar": "أهم الإعدادات"
+      },
+      "body": {
+        "en": "PROJECT_NAME (folder /var/www/<name>), DOMAIN (space separated, \"_\" = any), PHP_VERSION (8.3), DB_NAME/DB_USER/DB_PASS, one source (GIT_REPO_URL + GIT_BRANCH, or ZIP_FILE_PATH), SQL_FILE_PATH, ENABLE_SSL + SSL_EMAIL.",
+        "ar": "PROJECT_NAME (الفولدر /var/www/<name>)، و DOMAIN (مفصولة بمسافة، \"_\" يعني أي حاجة)، و PHP_VERSION (8.3)، و DB_NAME/DB_USER/DB_PASS، ومصدر واحد (GIT_REPO_URL مع GIT_BRANCH، أو ZIP_FILE_PATH)، و SQL_FILE_PATH، و ENABLE_SSL مع SSL_EMAIL."
+      },
+      "short": {
+        "en": "Settings",
+        "ar": "الإعدادات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "cfg",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "file",
+            "label": "lemp.env",
+            "tags": [
+              {
+                "text": {
+                  "en": "PROJECT_NAME",
+                  "ar": "PROJECT_NAME"
+                },
+                "tone": "gray"
+              },
+              {
+                "text": {
+                  "en": "DOMAIN",
+                  "ar": "DOMAIN"
+                },
+                "tone": "gray"
+              }
+            ]
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "lemp\n-setup.sh",
+            "state": "focus"
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "cfg",
+            "to": "script",
+            "label": "--config"
+          },
+          {
+            "id": "b",
+            "from": "script",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "PHP comes from Ubuntu when it can", "ar": "PHP بيتجاب من Ubuntu لو ينفع" },
-      "body": { "en": "If php8.3-fpm exists in Ubuntu's own repos (24.04) it is used. Only if it doesn't, ppa:ondrej/php is added. Extensions: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache.", "ar": "لو php8.3-fpm موجود في مستودعات Ubuntu نفسها (24.04) بيتستخدم. ولو مش موجود بس، بيضاف ppa:ondrej/php. الإضافات: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache." }
+      "title": {
+        "en": "PHP comes from Ubuntu when it can",
+        "ar": "PHP بيتجاب من Ubuntu لو ينفع"
+      },
+      "body": {
+        "en": "If php8.3-fpm exists in Ubuntu's own repos (24.04) it is used. Only if it doesn't, ppa:ondrej/php is added. Extensions: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache.",
+        "ar": "لو php8.3-fpm موجود في مستودعات Ubuntu نفسها (24.04) بيتستخدم. ولو مش موجود بس، بيضاف ppa:ondrej/php. الإضافات: fpm cli common mysql curl gd xml mbstring zip intl bcmath opcache."
+      },
+      "short": {
+        "en": "Where PHP comes from",
+        "ar": "PHP جاي منين"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "ubuntu",
+            "type": "block",
+            "at": [
+              -3.5,
+              3.5
+            ],
+            "color": "slab",
+            "glyph": "package",
+            "label": {
+              "en": "Ubuntu\nrepo",
+              "ar": "مستودع\nUbuntu"
+            },
+            "size": 3.4,
+            "height": 34
+          },
+          {
+            "id": "ppa",
+            "type": "block",
+            "at": [
+              6.3,
+              -6.3
+            ],
+            "color": "slab",
+            "glyph": "package",
+            "label": "ppa:ondrej",
+            "size": 3.4,
+            "height": 34,
+            "state": "dim"
+          },
+          {
+            "id": "php",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "purple",
+            "glyph": "code",
+            "label": "PHP-FPM",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "php8.3-fpm",
+                  "ar": "php8.3-fpm"
+                },
+                "tone": "violet"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "ubuntu",
+            "to": "php",
+            "label": {
+              "en": "first",
+              "ar": "الأول"
+            }
+          },
+          {
+            "id": "b",
+            "from": "ppa",
+            "to": "php",
+            "label": {
+              "en": "only if missing",
+              "ar": "لو مش موجود بس"
+            },
+            "style": "muted"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "bounce": false,
+            "kind": "write"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Composer with a verified checksum", "ar": "Composer مع التأكد من الـ checksum" },
-      "body": { "en": "The installer is downloaded and its SHA-384 compared with the official signature before it runs. A mismatch stops the script.", "ar": "الـ installer بيتنزل ويتقارن الـ SHA-384 بتاعه بالتوقيع الرسمي قبل ما يشتغل. لو مش متطابق، السكربت بيقف." }
+      "title": {
+        "en": "Composer with a verified checksum",
+        "ar": "Composer مع التأكد من الـ checksum"
+      },
+      "body": {
+        "en": "The installer is downloaded and its SHA-384 compared with the official signature before it runs. A mismatch stops the script.",
+        "ar": "الـ installer بيتنزل ويتقارن الـ SHA-384 بتاعه بالتوقيع الرسمي قبل ما يشتغل. لو مش متطابق، السكربت بيقف."
+      },
+      "short": "Composer",
+      "scene": {
+        "nodes": [
+          {
+            "id": "dl",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "globe",
+            "label": "getcomposer\n.org",
+            "size": 3.6
+          },
+          {
+            "id": "check",
+            "type": "block",
+            "at": [
+              8.8,
+              8.8
+            ],
+            "color": "green",
+            "glyph": "shieldcheck",
+            "label": "SHA-384",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "match ✔",
+                  "ar": "مطابق ✔"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          },
+          {
+            "id": "composer",
+            "type": "block",
+            "at": [
+              17.6,
+              17.6
+            ],
+            "color": "yellow",
+            "glyph": "package",
+            "label": "composer"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "dl",
+            "to": "check",
+            "label": "installer"
+          },
+          {
+            "id": "b",
+            "from": "check",
+            "to": "composer"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Your code: git → ZIP → placeholder", "ar": "الكود بتاعك: git ← ZIP ← صفحة مؤقتة" },
-      "body": { "en": "git clone runs as your user (so your deploy key works); a second run does git pull --ff-only. A ZIP is unpacked, a single wrapping folder is flattened, and dotfiles like .env and .htaccess are kept. With no source you get a placeholder page that tests the database.", "ar": "git clone بيشتغل باليوزر بتاعك (عشان الـ deploy key بتاعك يشتغل)، والتشغيل التاني بيعمل git pull --ff-only. الـ ZIP بيتفك، ولو جواه فولدر واحد بيتفرد، والملفات اللي بتبدأ بنقطة زي .env و .htaccess بتفضل. ومن غير مصدر بتاخد صفحة مؤقتة بتختبر الداتابيز." }
+      "title": {
+        "en": "Your code: git → ZIP → placeholder",
+        "ar": "الكود بتاعك: git ← ZIP ← صفحة مؤقتة"
+      },
+      "body": {
+        "en": "git clone runs as your user (so your deploy key works); a second run does git pull --ff-only. A ZIP is unpacked, a single wrapping folder is flattened, and dotfiles like .env and .htaccess are kept. With no source you get a placeholder page that tests the database.",
+        "ar": "git clone بيشتغل باليوزر بتاعك (عشان الـ deploy key بتاعك يشتغل)، والتشغيل التاني بيعمل git pull --ff-only. الـ ZIP بيتفك، ولو جواه فولدر واحد بيتفرد، والملفات اللي بتبدأ بنقطة زي .env و .htaccess بتفضل. ومن غير مصدر بتاخد صفحة مؤقتة بتختبر الداتابيز."
+      },
+      "short": {
+        "en": "Your code",
+        "ar": "الكود بتاعك"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "git",
+            "type": "block",
+            "at": [
+              -7,
+              7
+            ],
+            "color": "green",
+            "glyph": "git",
+            "label": "git clone",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "zip",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "archive",
+            "label": "ZIP",
+            "size": 3.2,
+            "height": 32
+          },
+          {
+            "id": "ph",
+            "type": "block",
+            "at": [
+              7,
+              -7
+            ],
+            "color": "slab",
+            "glyph": "file",
+            "label": "placeholder",
+            "size": 3.8,
+            "height": 36
+          },
+          {
+            "id": "dir",
+            "type": "block",
+            "at": [
+              10.4,
+              10.4
+            ],
+            "color": "blue",
+            "glyph": "code",
+            "label": "/var/\nwww/app",
+            "state": "focus"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "git",
+            "to": "dir",
+            "label": "1"
+          },
+          {
+            "id": "b",
+            "from": "zip",
+            "to": "dir",
+            "label": "2",
+            "style": "dashed"
+          },
+          {
+            "id": "c",
+            "from": "ph",
+            "to": "dir",
+            "label": "3",
+            "style": "muted"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "bounce": false,
+            "kind": "write"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Laravel is detected and prepared", "ar": "Laravel بيتعرف وبيتجهز" },
-      "body": { "en": "If artisan exists: composer install --no-dev, .env created from .env.example (only if missing) with APP_ENV=production, APP_DEBUG=false and the database credentials, php artisan key:generate, and Nginx serves public/. Migrations are left to you on purpose.", "ar": "لو فيه artisan: composer install --no-dev، و .env بيتعمل من .env.example (لو مش موجود بس) فيه APP_ENV=production و APP_DEBUG=false وبيانات الداتابيز، و php artisan key:generate، و Nginx بيعرض public/. الـ migrations متسابة ليك بقصد." },
-      "code": "cd /var/www/shop && php artisan migrate --force"
+      "title": {
+        "en": "Laravel is detected and prepared",
+        "ar": "Laravel بيتعرف وبيتجهز"
+      },
+      "body": {
+        "en": "If artisan exists: composer install --no-dev, .env created from .env.example (only if missing) with APP_ENV=production, APP_DEBUG=false and the database credentials, php artisan key:generate, and Nginx serves public/. Migrations are left to you on purpose.",
+        "ar": "لو فيه artisan: composer install --no-dev، و .env بيتعمل من .env.example (لو مش موجود بس) فيه APP_ENV=production و APP_DEBUG=false وبيانات الداتابيز، و php artisan key:generate، و Nginx بيعرض public/. الـ migrations متسابة ليك بقصد."
+      },
+      "code": "cd /var/www/shop && php artisan migrate --force",
+      "short": "Laravel",
+      "scene": {
+        "nodes": [
+          {
+            "id": "dir",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "code",
+            "label": "/var/\nwww/app"
+          },
+          {
+            "id": "artisan",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "purple",
+            "glyph": "code",
+            "label": "artisan",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "composer install",
+                  "ar": "composer install"
+                },
+                "tone": "amber",
+                "icon": "package"
+              },
+              {
+                "text": {
+                  "en": ".env + key:generate",
+                  "ar": ".env و key:generate"
+                },
+                "tone": "violet",
+                "icon": "key"
+              },
+              {
+                "text": {
+                  "en": "migrate",
+                  "ar": "migrate"
+                },
+                "tone": "violet",
+                "icon": "database"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              23,
+              9
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "dir",
+            "to": "artisan",
+            "label": {
+              "en": "found artisan",
+              "ar": "لقى artisan"
+            }
+          },
+          {
+            "id": "c",
+            "from": "artisan",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "c"
+            ],
+            "kind": "write"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Permissions", "ar": "الصلاحيات" },
-      "body": { "en": "Owner = your user, group = www-data. chmod u=rwX,go=rX gives folders 755 and files 644 but keeps vendor/bin and artisan executable. storage/, bootstrap/cache and wp-content/uploads get group write. .env and wp-config.php become 640.", "ar": "المالك = اليوزر بتاعك، والجروب = www-data. و chmod u=rwX,go=rX بيدي الفولدرات 755 والملفات 644 بس بيسيب vendor/bin و artisan قابلين للتشغيل. و storage/ و bootstrap/cache و wp-content/uploads بياخدوا كتابة للجروب. و .env و wp-config.php بيبقوا 640." }
+      "title": {
+        "en": "Permissions",
+        "ar": "الصلاحيات"
+      },
+      "body": {
+        "en": "Owner = your user, group = www-data. chmod u=rwX,go=rX gives folders 755 and files 644 but keeps vendor/bin and artisan executable. storage/, bootstrap/cache and wp-content/uploads get group write. .env and wp-config.php become 640.",
+        "ar": "المالك = اليوزر بتاعك، والجروب = www-data. و chmod u=rwX,go=rX بيدي الفولدرات 755 والملفات 644 بس بيسيب vendor/bin و artisan قابلين للتشغيل. و storage/ و bootstrap/cache و wp-content/uploads بياخدوا كتابة للجروب. و .env و wp-config.php بيبقوا 640."
+      },
+      "short": {
+        "en": "Permissions",
+        "ar": "الصلاحيات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "dir",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "file",
+            "label": "/var/\nwww/app",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "dirs 755 · files 644",
+                  "ar": "فولدرات 755 وملفات 644"
+                },
+                "tone": "blue"
+              },
+              {
+                "text": {
+                  "en": "storage 775",
+                  "ar": "storage 775"
+                },
+                "tone": "green"
+              },
+              {
+                "text": {
+                  "en": ".env 640",
+                  "ar": ".env 640"
+                },
+                "tone": "red",
+                "icon": "lock"
+              }
+            ]
+          },
+          {
+            "id": "www",
+            "type": "block",
+            "at": [
+              11.7,
+              7.5
+            ],
+            "color": "purple",
+            "glyph": "users",
+            "label": "www-data",
+            "size": 3.2,
+            "height": 32
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "www",
+            "to": "dir",
+            "label": {
+              "en": "reads",
+              "ar": "بيقرا"
+            },
+            "style": "dashed"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Nginx site and HTTPS", "ar": "موقع Nginx و HTTPS" },
-      "body": { "en": "Writes /etc/nginx/sites-available/<project> (try_files to index.php, static cache, hidden files denied except /.well-known), disables the default site, runs nginx -t, reloads. With ENABLE_SSL=yes and a real domain, Certbot adds HTTPS and the redirect.", "ar": "بيكتب /etc/nginx/sites-available/<project> (try_files لـ index.php، وكاش للملفات الثابتة، ومنع الملفات المخفية ما عدا /.well-known)، ويقفل الموقع الافتراضي، ويشغّل nginx -t، ويعمل reload. ومع ENABLE_SSL=yes ودومين حقيقي، Certbot بيضيف HTTPS والتحويل." }
+      "title": {
+        "en": "Nginx site and HTTPS",
+        "ar": "موقع Nginx و HTTPS"
+      },
+      "body": {
+        "en": "Writes /etc/nginx/sites-available/<project> (try_files to index.php, static cache, hidden files denied except /.well-known), disables the default site, runs nginx -t, reloads. With ENABLE_SSL=yes and a real domain, Certbot adds HTTPS and the redirect.",
+        "ar": "بيكتب /etc/nginx/sites-available/<project> (try_files لـ index.php، وكاش للملفات الثابتة، ومنع الملفات المخفية ما عدا /.well-known)، ويقفل الموقع الافتراضي، ويشغّل nginx -t، ويعمل reload. ومع ENABLE_SSL=yes ودومين حقيقي، Certbot بيضيف HTTPS والتحويل."
+      },
+      "short": {
+        "en": "Nginx + HTTPS",
+        "ar": "Nginx و HTTPS"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "HTTPS",
+                  "ar": "HTTPS"
+                },
+                "tone": "green",
+                "icon": "lock"
+              }
+            ]
+          },
+          {
+            "id": "php",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "purple",
+            "glyph": "code",
+            "label": "PHP-FPM"
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              23,
+              9
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          },
+          {
+            "id": "cert",
+            "type": "block",
+            "at": [
+              1,
+              15
+            ],
+            "color": "green",
+            "glyph": "lock",
+            "label": "certbot",
+            "size": 3,
+            "height": 30
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "nginx",
+            "label": "https"
+          },
+          {
+            "id": "b",
+            "from": "nginx",
+            "to": "php",
+            "label": "fastcgi"
+          },
+          {
+            "id": "c",
+            "from": "php",
+            "to": "db"
+          },
+          {
+            "id": "d",
+            "from": "cert",
+            "to": "nginx",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "A private repo needs a deploy key on the server first (see ssh-deploy-keys).", "ar": "الـ repo الخاص محتاج deploy key على السيرفر الأول (شوف ssh-deploy-keys)." },
-    { "en": "SQL import runs every time SQL_FILE_PATH is set. Remove it from your config after the first import.", "ar": "استيراد الـ SQL بيشتغل كل مرة SQL_FILE_PATH متحدد. شيله من الإعدادات بعد أول استيراد." },
-    { "en": "Re-running rewrites the Nginx file. Put your own custom rules in a separate include file.", "ar": "إعادة التشغيل بتعيد كتابة ملف Nginx. حط القواعد الخاصة بيك في ملف include لوحده." }
+    {
+      "en": "A private repo needs a deploy key on the server first (see ssh-deploy-keys).",
+      "ar": "الـ repo الخاص محتاج deploy key على السيرفر الأول (شوف ssh-deploy-keys)."
+    },
+    {
+      "en": "SQL import runs every time SQL_FILE_PATH is set. Remove it from your config after the first import.",
+      "ar": "استيراد الـ SQL بيشتغل كل مرة SQL_FILE_PATH متحدد. شيله من الإعدادات بعد أول استيراد."
+    },
+    {
+      "en": "Re-running rewrites the Nginx file. Put your own custom rules in a separate include file.",
+      "ar": "إعادة التشغيل بتعيد كتابة ملف Nginx. حط القواعد الخاصة بيك في ملف include لوحده."
+    }
   ],
-  "related": ["how-scripts-work", "ssl-setup", "deploy-scripts", "docs-library"]
+  "related": [
+    "how-scripts-work",
+    "ssl-setup",
+    "deploy-scripts",
+    "docs-library"
+  ]
 }

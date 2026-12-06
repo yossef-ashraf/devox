@@ -40,7 +40,19 @@ jobs:
             for (const m of brain.modules) {
               for (const id of m.guides) {
                 const f = `.AGENTS/guides/${m.id}/${id}.json`;
-                try { JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.error(`::error file=${f}::${e.message}`); bad++; }
+                let g;
+                try { g = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.error(`::error file=${f}::${e.message}`); bad++; continue; }
+                (g.steps || []).forEach((s, i) => {
+                  if (!s.scene) return;
+                  const nodes = new Set(s.scene.nodes.map((n) => n.id));
+                  const links = new Set((s.scene.links || []).map((l) => l.id));
+                  for (const l of s.scene.links || []) {
+                    if (!nodes.has(l.from) || !nodes.has(l.to)) { console.error(`::error file=${f}::step ${i + 1}: link ${l.id} points to a missing node`); bad++; }
+                  }
+                  for (const fl of s.scene.flows || []) {
+                    for (const p of fl.path) if (!links.has(p)) { console.error(`::error file=${f}::step ${i + 1}: flow uses missing link ${p}`); bad++; }
+                  }
+                });
               }
               for (const d of m.docs) {
                 if (!fs.existsSync(d.file)) { console.error(`::error::missing doc ${d.file}`); bad++; }

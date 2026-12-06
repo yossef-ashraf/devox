@@ -1,44 +1,552 @@
 {
   "kind": "howto",
-  "title": { "en": "node-setup.sh — Node.js + PM2 + Nginx", "ar": "node-setup.sh — Node.js و PM2 و Nginx" },
+  "title": {
+    "en": "node-setup.sh — Node.js + PM2 + Nginx",
+    "ar": "node-setup.sh — Node.js و PM2 و Nginx"
+  },
   "summary": {
     "en": "Installs Node from NodeSource and PM2, runs your app as your own user and restarts it on boot, puts Nginx in front, and can create a MySQL or MongoDB 8 database.",
     "ar": "بيسطّب Node من NodeSource و PM2، ويشغّل تطبيقك باليوزر بتاعك ويقومه تاني مع الريستارت، ويحط Nginx قدامه، وممكن يعمل داتابيز MySQL أو MongoDB 8."
   },
   "files": [
-    { "path": "scripts/node-setup.sh", "role": { "en": "The script (replaces node-init.sh)", "ar": "السكربت (بدل node-init.sh)" } },
-    { "path": "scripts/examples/node.env", "role": { "en": "Example settings", "ar": "مثال للإعدادات" } }
+    {
+      "path": "scripts/node-setup.sh",
+      "role": {
+        "en": "The script (replaces node-init.sh)",
+        "ar": "السكربت (بدل node-init.sh)"
+      }
+    },
+    {
+      "path": "scripts/examples/node.env",
+      "role": {
+        "en": "Example settings",
+        "ar": "مثال للإعدادات"
+      }
+    }
   ],
   "steps": [
     {
-      "title": { "en": "Settings", "ar": "الإعدادات" },
-      "body": { "en": "PROJECT_NAME, DOMAIN, NODE_VERSION (22), APP_PORT (3000), DB_TYPE (mysql | mongodb | none), the source (GIT_REPO_URL / ZIP_FILE_PATH), BUILD_CMD (e.g. \"npm run build\"), START_SCRIPT (start).", "ar": "PROJECT_NAME و DOMAIN و NODE_VERSION (22) و APP_PORT (3000) و DB_TYPE (mysql أو mongodb أو none)، والمصدر (GIT_REPO_URL أو ZIP_FILE_PATH)، و BUILD_CMD (زي \"npm run build\")، و START_SCRIPT (start)." }
+      "title": {
+        "en": "Settings",
+        "ar": "الإعدادات"
+      },
+      "body": {
+        "en": "PROJECT_NAME, DOMAIN, NODE_VERSION (22), APP_PORT (3000), DB_TYPE (mysql | mongodb | none), the source (GIT_REPO_URL / ZIP_FILE_PATH), BUILD_CMD (e.g. \"npm run build\"), START_SCRIPT (start).",
+        "ar": "PROJECT_NAME و DOMAIN و NODE_VERSION (22) و APP_PORT (3000) و DB_TYPE (mysql أو mongodb أو none)، والمصدر (GIT_REPO_URL أو ZIP_FILE_PATH)، و BUILD_CMD (زي \"npm run build\")، و START_SCRIPT (start)."
+      },
+      "short": {
+        "en": "Settings",
+        "ar": "الإعدادات"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "cfg",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "file",
+            "label": "node.env",
+            "tags": [
+              {
+                "text": {
+                  "en": "PROJECT_NAME",
+                  "ar": "PROJECT_NAME"
+                },
+                "tone": "gray"
+              },
+              {
+                "text": {
+                  "en": "DOMAIN",
+                  "ar": "DOMAIN"
+                },
+                "tone": "gray"
+              }
+            ]
+          },
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "node\n-setup.sh",
+            "state": "focus"
+          },
+          {
+            "id": "vps",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "slab",
+            "glyph": "server",
+            "label": "Ubuntu"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "cfg",
+            "to": "script",
+            "label": "--config"
+          },
+          {
+            "id": "b",
+            "from": "script",
+            "to": "vps"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Database", "ar": "الداتابيز" },
-      "body": { "en": "MySQL: database + user, optional SQL import. MongoDB: official 8.0 repo for jammy or noble, user created with mongosh (the password is passed through an environment variable, never pasted into JavaScript), optional JSON import with mongoimport.", "ar": "MySQL: داتابيز ويوزر، واستيراد SQL لو حبيت. MongoDB: المستودع الرسمي لـ 8.0 على jammy أو noble، واليوزر بيتعمل بـ mongosh (الباسورد بيتبعت في متغير بيئة، عمره ما بيتحط جوه الـ JavaScript)، واستيراد JSON بـ mongoimport لو حبيت." }
+      "title": {
+        "en": "Database",
+        "ar": "الداتابيز"
+      },
+      "body": {
+        "en": "MySQL: database + user, optional SQL import. MongoDB: official 8.0 repo for jammy or noble, user created with mongosh (the password is passed through an environment variable, never pasted into JavaScript), optional JSON import with mongoimport.",
+        "ar": "MySQL: داتابيز ويوزر، واستيراد SQL لو حبيت. MongoDB: المستودع الرسمي لـ 8.0 على jammy أو noble، واليوزر بيتعمل بـ mongosh (الباسورد بيتبعت في متغير بيئة، عمره ما بيتحط جوه الـ JavaScript)، واستيراد JSON بـ mongoimport لو حبيت."
+      },
+      "short": {
+        "en": "Database",
+        "ar": "الداتابيز"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "script",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "blue",
+            "glyph": "terminal",
+            "label": "node\n-setup.sh"
+          },
+          {
+            "id": "mysql",
+            "type": "db",
+            "at": [
+              5.3999999999999995,
+              13.8
+            ],
+            "label": "MySQL",
+            "color": "purple"
+          },
+          {
+            "id": "mongo",
+            "type": "db",
+            "at": [
+              15.2,
+              3.999999999999999
+            ],
+            "label": "MongoDB 8",
+            "color": "green",
+            "tags": [
+              {
+                "text": {
+                  "en": "mongosh",
+                  "ar": "mongosh"
+                },
+                "tone": "green",
+                "icon": "terminal"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "script",
+            "to": "mysql",
+            "label": "DB_TYPE=mysql"
+          },
+          {
+            "id": "b",
+            "from": "script",
+            "to": "mongo",
+            "label": "DB_TYPE=mongodb",
+            "style": "dashed"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "write",
+            "bounce": false
+          },
+          {
+            "path": [
+              "b"
+            ],
+            "kind": "write",
+            "bounce": false,
+            "rate": 0.5
+          }
+        ]
+      }
     },
     {
-      "title": { "en": ".env with DATABASE_URL", "ar": ".env فيه DATABASE_URL" },
-      "body": { "en": "PORT, NODE_ENV, DB_TYPE and DATABASE_URL are written to the project's .env once (mode 640). Your later edits are never overwritten.", "ar": "PORT و NODE_ENV و DB_TYPE و DATABASE_URL بيتكتبوا في .env بتاع المشروع مرة واحدة (صلاحية 640). وتعديلاتك بعد كده عمرها ما بتتمسح." }
+      "title": {
+        "en": ".env with DATABASE_URL",
+        "ar": ".env فيه DATABASE_URL"
+      },
+      "body": {
+        "en": "PORT, NODE_ENV, DB_TYPE and DATABASE_URL are written to the project's .env once (mode 640). Your later edits are never overwritten.",
+        "ar": "PORT و NODE_ENV و DB_TYPE و DATABASE_URL بيتكتبوا في .env بتاع المشروع مرة واحدة (صلاحية 640). وتعديلاتك بعد كده عمرها ما بتتمسح."
+      },
+      "short": ".env",
+      "scene": {
+        "nodes": [
+          {
+            "id": "env",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "file",
+            "label": ".env",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "PORT · NODE_ENV",
+                  "ar": "PORT و NODE_ENV"
+                },
+                "tone": "amber"
+              },
+              {
+                "text": {
+                  "en": "DATABASE_URL",
+                  "ar": "DATABASE_URL"
+                },
+                "tone": "amber",
+                "icon": "database"
+              },
+              {
+                "text": {
+                  "en": "chmod 640",
+                  "ar": "chmod 640"
+                },
+                "tone": "red",
+                "icon": "lock"
+              }
+            ]
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "code",
+            "label": "Node"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "env",
+            "to": "app",
+            "label": "--env-file"
+          }
+        ],
+        "flows": []
+      }
     },
     {
-      "title": { "en": "Starter app when there is no source", "ar": "تطبيق مبدئي لو مفيش مصدر" },
-      "body": { "en": "A small Express app with /health that really pings the database. It starts with node --env-file=.env, so no credentials live in the code (the old app had them inside app.js).", "ar": "تطبيق Express صغير فيه /health بيعمل ping حقيقي للداتابيز. بيشتغل بـ node --env-file=.env، فمفيش بيانات دخول جوه الكود (التطبيق القديم كان حاطها جوه app.js)." }
+      "title": {
+        "en": "Starter app when there is no source",
+        "ar": "تطبيق مبدئي لو مفيش مصدر"
+      },
+      "body": {
+        "en": "A small Express app with /health that really pings the database. It starts with node --env-file=.env, so no credentials live in the code (the old app had them inside app.js).",
+        "ar": "تطبيق Express صغير فيه /health بيعمل ping حقيقي للداتابيز. بيشتغل بـ node --env-file=.env، فمفيش بيانات دخول جوه الكود (التطبيق القديم كان حاطها جوه app.js)."
+      },
+      "short": {
+        "en": "Starter app",
+        "ar": "تطبيق مبدئي"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "zap",
+            "label": "Express",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "/health",
+                  "ar": "/health"
+                },
+                "tone": "green",
+                "icon": "check"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              24,
+              24
+            ],
+            "label": {
+              "en": "database",
+              "ar": "الداتابيز"
+            },
+            "color": "purple"
+          }
+        ],
+        "links": [
+          {
+            "id": "p",
+            "from": "app",
+            "to": "db",
+            "label": "ping"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "p"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "PM2 as your user, on boot", "ar": "PM2 باليوزر بتاعك ومع الريستارت" },
-      "body": { "en": "npm ci (or install), BUILD_CMD, then pm2 start or pm2 restart as APP_USER, pm2 save, and pm2 startup systemd -u <user>. The app listens on 127.0.0.1 only; Nginx is the only way in.", "ar": "npm ci (أو install)، و BUILD_CMD، وبعدها pm2 start أو pm2 restart باليوزر APP_USER، و pm2 save، و pm2 startup systemd -u <user>. التطبيق بيسمع على 127.0.0.1 بس، و Nginx هو الطريق الوحيد ليه." },
-      "code": "sudo -u $USER pm2 status\nsudo -u $USER pm2 logs myapp"
+      "title": {
+        "en": "PM2 as your user, on boot",
+        "ar": "PM2 باليوزر بتاعك ومع الريستارت"
+      },
+      "body": {
+        "en": "npm ci (or install), BUILD_CMD, then pm2 start or pm2 restart as APP_USER, pm2 save, and pm2 startup systemd -u <user>. The app listens on 127.0.0.1 only; Nginx is the only way in.",
+        "ar": "npm ci (أو install)، و BUILD_CMD، وبعدها pm2 start أو pm2 restart باليوزر APP_USER، و pm2 save، و pm2 startup systemd -u <user>. التطبيق بيسمع على 127.0.0.1 بس، و Nginx هو الطريق الوحيد ليه."
+      },
+      "code": "sudo -u $USER pm2 status\nsudo -u $USER pm2 logs myapp",
+      "short": "PM2",
+      "scene": {
+        "nodes": [
+          {
+            "id": "pm2",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "green",
+            "glyph": "refresh",
+            "label": "PM2",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "starts on boot",
+                  "ar": "بيشتغل مع البوت"
+                },
+                "tone": "green",
+                "icon": "clock"
+              },
+              {
+                "text": {
+                  "en": "as your user",
+                  "ar": "بيوزرك"
+                },
+                "tone": "blue",
+                "icon": "user"
+              }
+            ]
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "code",
+            "label": "Node"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "pm2",
+            "to": "app",
+            "label": "restart",
+            "heads": "end"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping",
+            "bounce": false
+          }
+        ]
+      }
     },
     {
-      "title": { "en": "Nginx reverse proxy", "ar": "Nginx كـ reverse proxy" },
-      "body": { "en": "A shared WebSocket map (conf.d/connection-upgrade.conf) plus a proxy site with X-Forwarded-* headers and a 300-second timeout. ENABLE_SSL=yes adds Let's Encrypt.", "ar": "map مشترك للـ WebSocket (conf.d/connection-upgrade.conf) وموقع proxy فيه هيدرز X-Forwarded-* و timeout مدته 300 ثانية. و ENABLE_SSL=yes بيضيف Let's Encrypt." }
+      "title": {
+        "en": "Nginx reverse proxy",
+        "ar": "Nginx كـ reverse proxy"
+      },
+      "body": {
+        "en": "A shared WebSocket map (conf.d/connection-upgrade.conf) plus a proxy site with X-Forwarded-* headers and a 300-second timeout. ENABLE_SSL=yes adds Let's Encrypt.",
+        "ar": "map مشترك للـ WebSocket (conf.d/connection-upgrade.conf) وموقع proxy فيه هيدرز X-Forwarded-* و timeout مدته 300 ثانية. و ENABLE_SSL=yes بيضيف Let's Encrypt."
+      },
+      "short": {
+        "en": "Reverse proxy",
+        "ar": "reverse proxy"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "nginx",
+            "type": "block",
+            "at": [
+              8,
+              8
+            ],
+            "color": "green",
+            "glyph": "globe",
+            "label": "Nginx",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "WebSocket ready",
+                  "ar": "جاهز لـ WebSocket"
+                },
+                "tone": "green",
+                "icon": "zap"
+              }
+            ]
+          },
+          {
+            "id": "app",
+            "type": "block",
+            "at": [
+              16,
+              16
+            ],
+            "color": "green",
+            "glyph": "code",
+            "label": "Node",
+            "tags": [
+              {
+                "text": {
+                  "en": ":3000",
+                  "ar": ":3000"
+                },
+                "tone": "gray"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "type": "db",
+            "at": [
+              23,
+              9
+            ],
+            "label": "MySQL / Mongo",
+            "color": "blue"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "nginx",
+            "label": "https"
+          },
+          {
+            "id": "b",
+            "from": "nginx",
+            "to": "app",
+            "label": "proxy_pass"
+          },
+          {
+            "id": "c",
+            "from": "app",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
-    { "en": "MongoDB starts with authentication OFF. Turn on security.authorization in /etc/mongod.conf after creating an admin user.", "ar": "MongoDB بيبدأ والـ authentication مقفول. شغّل security.authorization في /etc/mongod.conf بعد ما تعمل يوزر admin." },
-    { "en": "If your app doesn't answer on / (for example an API that returns 404), the script only warns. Check pm2 logs.", "ar": "لو تطبيقك مش بيرد على / (زي API بيرجّع 404)، السكربت بيحذّر بس. راجع pm2 logs." }
+    {
+      "en": "MongoDB starts with authentication OFF. Turn on security.authorization in /etc/mongod.conf after creating an admin user.",
+      "ar": "MongoDB بيبدأ والـ authentication مقفول. شغّل security.authorization في /etc/mongod.conf بعد ما تعمل يوزر admin."
+    },
+    {
+      "en": "If your app doesn't answer on / (for example an API that returns 404), the script only warns. Check pm2 logs.",
+      "ar": "لو تطبيقك مش بيرد على / (زي API بيرجّع 404)، السكربت بيحذّر بس. راجع pm2 logs."
+    }
   ],
-  "related": ["how-scripts-work", "deploy-scripts", "ssl-setup"]
+  "related": [
+    "how-scripts-work",
+    "deploy-scripts",
+    "ssl-setup"
+  ]
 }

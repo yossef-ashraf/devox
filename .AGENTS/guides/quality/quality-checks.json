@@ -48,7 +48,103 @@
         "en": "The same three checks CI runs.",
         "ar": "نفس التلات فحوصات اللي الـ CI بيشغّلها."
       },
-      "code": "for f in scripts/*.sh scripts/lib/common.sh pipelines/*/.scripts/*.sh; do bash -n \"$f\"; done\nshellcheck -x -P scripts -S warning scripts/*.sh scripts/lib/common.sh\nfor d in docker/*/; do\n  args=(-f \"${d}compose.yml\"); [ -f \"${d}.env.example\" ] && args+=(--env-file \"${d}.env.example\")\n  docker compose \"${args[@]}\" --profile tools config -q\ndone"
+      "code": "for f in scripts/*.sh scripts/lib/common.sh pipelines/*/.scripts/*.sh; do bash -n \"$f\"; done\nshellcheck -x -P scripts -S warning scripts/*.sh scripts/lib/common.sh\nfor d in docker/*/; do\n  args=(-f \"${d}compose.yml\"); [ -f \"${d}.env.example\" ] && args+=(--env-file \"${d}.env.example\")\n  docker compose \"${args[@]}\" --profile tools config -q\ndone",
+      "short": {
+        "en": "Local checks",
+        "ar": "فحص على جهازك"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "c1",
+            "type": "block",
+            "at": [
+              4.7,
+              14.5
+            ],
+            "color": "green",
+            "glyph": "check",
+            "label": "bash -n",
+            "size": 3.2,
+            "height": 30
+          },
+          {
+            "id": "c2",
+            "type": "block",
+            "at": [
+              11.7,
+              7.5
+            ],
+            "color": "green",
+            "glyph": "search",
+            "label": "shellcheck",
+            "size": 3.4,
+            "height": 36
+          },
+          {
+            "id": "c3",
+            "type": "block",
+            "at": [
+              18.7,
+              0.5
+            ],
+            "color": "green",
+            "glyph": "container",
+            "label": "compose\nconfig",
+            "size": 3.2,
+            "height": 30
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "c1"
+          },
+          {
+            "id": "b",
+            "from": "you",
+            "to": "c2"
+          },
+          {
+            "id": "c",
+            "from": "you",
+            "to": "c3"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a"
+            ],
+            "kind": "ping"
+          },
+          {
+            "path": [
+              "b"
+            ],
+            "kind": "ping"
+          },
+          {
+            "path": [
+              "c"
+            ],
+            "kind": "ping"
+          }
+        ]
+      }
     },
     {
       "title": {
@@ -58,6 +154,80 @@
       "body": {
         "en": "pages.yml copies brain/ (the viewer), .AGENTS/ (renamed agents/ because Pages skips hidden folders) and docs/ into one folder and deploys it. The viewer reads brain.json and the guide JSON files at runtime, so updating the Brain means editing JSON or Markdown and pushing.",
         "ar": "pages.yml بينسخ brain/ (العارض)، و .AGENTS/ (بيتسمّى agents/ لأن Pages بيتخطى الفولدرات المخفية)، و docs/ في فولدر واحد وينشره. والعارض بيقرا brain.json وملفات الأدلة JSON وقت الفتح، فتحديث الـ Brain معناه تعدّل JSON أو Markdown وتعمل push."
+      },
+      "short": {
+        "en": "Brain build",
+        "ar": "بناء الـ Brain"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "repo",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "slab",
+            "glyph": "git",
+            "label": "master"
+          },
+          {
+            "id": "pages",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "green",
+            "glyph": "rocket",
+            "label": "pages.yml",
+            "state": "focus",
+            "tags": [
+              {
+                "text": {
+                  "en": "brain/ + agents/ + docs/",
+                  "ar": "brain/ و agents/ و docs/"
+                },
+                "tone": "green"
+              }
+            ]
+          },
+          {
+            "id": "site",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "blue",
+            "glyph": "globe",
+            "label": "github.io"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "repo",
+            "to": "pages",
+            "label": "push"
+          },
+          {
+            "id": "b",
+            "from": "pages",
+            "to": "site",
+            "label": "deploy"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "bounce": false
+          }
+        ]
       }
     },
     {
@@ -66,8 +236,79 @@
         "ar": "إضافة دليل"
       },
       "body": {
-        "en": "Create .AGENTS/guides/<module>/<id>.json with title, summary, files, steps, pitfalls and related (each text in en and ar), add the id to the module in brain.json, and add a TIMELINE.md entry for large changes.",
-        "ar": "اعمل .AGENTS/guides/<module>/<id>.json فيه title و summary و files و steps و pitfalls و related (وكل نص بالـ en والـ ar)، وضيف الـ id للـ module في brain.json، وضيف محطة في TIMELINE.md لو التغيير كبير."
+        "en": "Create .AGENTS/guides/<module>/<id>.json with title, summary, files, steps (each with an optional animated `scene`), pitfalls and related (each text in en and ar), add the id to the module in brain.json, and add a TIMELINE.md entry for large changes.",
+        "ar": "اعمل .AGENTS/guides/<module>/<id>.json فيه title و summary و files و steps (وكل خطوة ممكن يبقى معاها `scene` متحرك) و pitfalls و related (وكل نص بالـ en والـ ar)، وضيف الـ id للـ module في brain.json، وضيف محطة في TIMELINE.md لو التغيير كبير."
+      },
+      "short": {
+        "en": "Add a guide",
+        "ar": "ضيف دليل"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "json",
+            "type": "block",
+            "at": [
+              0,
+              0
+            ],
+            "color": "yellow",
+            "glyph": "file",
+            "label": "guide.json",
+            "tags": [
+              {
+                "text": {
+                  "en": "en + ar",
+                  "ar": "en و ar"
+                },
+                "tone": "amber"
+              }
+            ]
+          },
+          {
+            "id": "brain",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "purple",
+            "glyph": "list",
+            "label": "brain.json",
+            "state": "focus"
+          },
+          {
+            "id": "tl",
+            "type": "block",
+            "at": [
+              17.3,
+              1.8999999999999986
+            ],
+            "color": "orange",
+            "glyph": "clock",
+            "label": "TIMELINE\n.md",
+            "size": 3.2,
+            "height": 30
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "json",
+            "to": "brain",
+            "label": {
+              "en": "add the id",
+              "ar": "ضيف الـ id"
+            }
+          },
+          {
+            "id": "b",
+            "from": "brain",
+            "to": "tl",
+            "style": "dashed"
+          }
+        ],
+        "flows": []
       }
     },
     {
@@ -79,7 +320,71 @@
         "en": "Serve the repository root with any static server and open /brain/. The viewer falls back to ../.AGENTS and ../docs when it runs from the repo.",
         "ar": "شغّل أي static server على جذر الـ repo وافتح /brain/. والعارض بيرجع لـ ../.AGENTS و ../docs لما يشتغل من جوه الـ repo."
       },
-      "code": "npx serve .   # then open http://localhost:3000/brain/"
+      "code": "npx serve .   # then open http://localhost:3000/brain/",
+      "short": {
+        "en": "Preview",
+        "ar": "المعاينة"
+      },
+      "scene": {
+        "nodes": [
+          {
+            "id": "you",
+            "type": "device",
+            "at": [
+              0,
+              0
+            ],
+            "label": {
+              "en": "you",
+              "ar": "إنت"
+            }
+          },
+          {
+            "id": "srv",
+            "type": "block",
+            "at": [
+              9.6,
+              9.6
+            ],
+            "color": "slab",
+            "glyph": "terminal",
+            "label": "npx serve .",
+            "state": "focus"
+          },
+          {
+            "id": "site",
+            "type": "block",
+            "at": [
+              19.2,
+              19.2
+            ],
+            "color": "blue",
+            "glyph": "globe",
+            "label": "/brain/"
+          }
+        ],
+        "links": [
+          {
+            "id": "a",
+            "from": "you",
+            "to": "srv"
+          },
+          {
+            "id": "b",
+            "from": "srv",
+            "to": "site",
+            "label": "localhost"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      }
     }
   ],
   "related": [
